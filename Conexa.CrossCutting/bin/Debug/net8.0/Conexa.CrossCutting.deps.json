@@ -1,0 +1,74 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v8.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v8.0": {
+      "Conexa.CrossCutting/1.0.0": {
+        "dependencies": {
+          "Conexa.Application": "1.0.0",
+          "Conexa.Domain": "1.0.0",
+          "Conexa.Infra": "1.0.0"
+        },
+        "runtime": {
+          "Conexa.CrossCutting.dll": {}
+        }
+      },
+      "Conexa.Application/1.0.0": {
+        "dependencies": {
+          "Conexa.Domain": "1.0.0"
+        },
+        "runtime": {
+          "Conexa.Application.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "Conexa.Domain/1.0.0": {
+        "runtime": {
+          "Conexa.Domain.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "Conexa.Infra/1.0.0": {
+        "dependencies": {
+          "Conexa.Application": "1.0.0",
+          "Conexa.Domain": "1.0.0"
+        },
+        "runtime": {
+          "Conexa.Infra.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      }
+    }
+  },
+  "libraries": {
+    "Conexa.CrossCutting/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Conexa.Application/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Conexa.Domain/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Conexa.Infra/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    }
+  }
+}

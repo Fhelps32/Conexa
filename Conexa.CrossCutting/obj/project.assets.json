@@ -1,0 +1,150 @@
+{
+  "version": 4,
+  "targets": {
+    "net8.0": {
+      "Conexa.Application/1.0.0": {
+        "type": "project",
+        "framework": ".NETCoreApp,Version=v8.0",
+        "dependencies": {
+          "Conexa.Domain": "1.0.0"
+        },
+        "compile": {
+          "bin/placeholder/Conexa.Application.dll": {}
+        },
+        "runtime": {
+          "bin/placeholder/Conexa.Application.dll": {}
+        }
+      },
+      "Conexa.Domain/1.0.0": {
+        "type": "project",
+        "framework": ".NETCoreApp,Version=v8.0",
+        "compile": {
+          "bin/placeholder/Conexa.Domain.dll": {}
+        },
+        "runtime": {
+          "bin/placeholder/Conexa.Domain.dll": {}
+        }
+      },
+      "Conexa.Infra/1.0.0": {
+        "type": "project",
+        "framework": ".NETCoreApp,Version=v8.0",
+        "dependencies": {
+          "Conexa.Application": "1.0.0",
+          "Conexa.Domain": "1.0.0"
+        },
+        "compile": {
+          "bin/placeholder/Conexa.Infra.dll": {}
+        },
+        "runtime": {
+          "bin/placeholder/Conexa.Infra.dll": {}
+        }
+      }
+    }
+  },
+  "libraries": {
+    "Conexa.Application/1.0.0": {
+      "type": "project",
+      "path": "../Conexa.Application/Conexa.Application.csproj",
+      "msbuildProject": "../Conexa.Application/Conexa.Application.csproj"
+    },
+    "Conexa.Domain/1.0.0": {
+      "type": "project",
+      "path": "../Conexa.Domain/Conexa.Domain.csproj",
+      "msbuildProject": "../Conexa.Domain/Conexa.Domain.csproj"
+    },
+    "Conexa.Infra/1.0.0": {
+      "type": "project",
+      "path": "../Conexa.Infra/Conexa.Infra.csproj",
+      "msbuildProject": "../Conexa.Infra/Conexa.Infra.csproj"
+    }
+  },
+  "projectFileDependencyGroups": {
+    "net8.0": [
+      "Conexa.Application >= 1.0.0",
+      "Conexa.Domain >= 1.0.0",
+      "Conexa.Infra >= 1.0.0"
+    ]
+  },
+  "packageFolders": {
+    "C:\\Users\\80376\\.nuget\\packages\\": {},
+    "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages": {}
+  },
+  "project": {
+    "version": "1.0.0",
+    "restore": {
+      "projectUniqueName": "C:\\Users\\80376\\Documents\\_Projetos\\CONEXA\\Conexa\\Conexa.CrossCutting\\Conexa.CrossCutting.csproj",
+      "projectName": "Conexa.CrossCutting",
+      "projectPath": "C:\\Users\\80376\\Documents\\_Projetos\\CONEXA\\Conexa\\Conexa.CrossCutting\\Conexa.CrossCutting.csproj",
+      "packagesPath": "C:\\Users\\80376\\.nuget\\packages\\",
+      "outputPath": "C:\\Users\\80376\\Documents\\_Projetos\\CONEXA\\Conexa\\Conexa.CrossCutting\\obj\\",
+      "projectStyle": "PackageReference",
+      "fallbackFolders": [
+        "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
+      ],
+      "configFilePaths": [
+        "C:\\Users\\80376\\AppData\\Roaming\\NuGet\\NuGet.Config",
+        "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
+        "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
+      ],
+      "originalTargetFrameworks": [
+        "net8.0"
+      ],
+      "sources": {
+        "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
+        "C:\\Program Files\\dotnet\\library-packs": {},
+        "https://api.nuget.org/v3/index.json": {}
+      },
+      "frameworks": {
+        "net8.0": {
+          "framework": "net8.0",
+          "targetAlias": "net8.0",
+          "projectReferences": {
+            "C:\\Users\\80376\\Documents\\_Projetos\\CONEXA\\Conexa\\Conexa.Application\\Conexa.Application.csproj": {
+              "projectPath": "C:\\Users\\80376\\Documents\\_Projetos\\CONEXA\\Conexa\\Conexa.Application\\Conexa.Application.csproj"
+            },
+            "C:\\Users\\80376\\Documents\\_Projetos\\CONEXA\\Conexa\\Conexa.Domain\\Conexa.Domain.csproj": {
+              "projectPath": "C:\\Users\\80376\\Documents\\_Projetos\\CONEXA\\Conexa\\Conexa.Domain\\Conexa.Domain.csproj"
+            },
+            "C:\\Users\\80376\\Documents\\_Projetos\\CONEXA\\Conexa\\Conexa.Infra\\Conexa.Infra.csproj": {
+              "projectPath": "C:\\Users\\80376\\Documents\\_Projetos\\CONEXA\\Conexa\\Conexa.Infra\\Conexa.Infra.csproj"
+            }
+          }
+        }
+      },
+      "warningProperties": {
+        "warnAsError": [
+          "NU1605"
+        ]
+      },
+      "restoreAuditProperties": {
+        "enableAudit": "true",
+        "auditLevel": "low",
+        "auditMode": "direct"
+      },
+      "SdkAnalysisLevel": "10.0.400"
+    },
+    "frameworks": {
+      "net8.0": {
+        "framework": "net8.0",
+        "targetAlias": "net8.0",
+        "imports": [
+          "net461",
+          "net462",
+          "net47",
+          "net471",
+          "net472",
+          "net48",
+          "net481"
+        ],
+        "assetTargetFallback": true,
+        "warn": true,
+        "frameworkReferences": {
+          "Microsoft.NETCore.App": {
+            "privateAssets": "all"
+          }
+        },
+        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.401/PortableRuntimeIdentifierGraph.json"
+      }
+    }
+  }
+}

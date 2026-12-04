@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="Conexa.API/Conexa.API.csproj" />
+  <Project Path="Conexa.Application/Conexa.Application.csproj" Id="cfa28170-326e-4719-abf9-9965f4a0f7e6" />
+  <Project Path="Conexa.CrossCutting/Conexa.CrossCutting.csproj" Id="e1d6eb72-744f-4ec2-9874-acb4b80b1146" />
+  <Project Path="Conexa.Domain/Conexa.Domain.csproj" Id="12e64716-bbd3-413c-9271-16d6bfab78a9" />
+  <Project Path="Conexa.Infra/Conexa.Infra.csproj" Id="3e874604-0567-4e0a-9fef-58d1e18c230d" />
+</Solution>
