@@ -13,5 +13,6 @@ namespace Conexa.Domain
         public UnidadeEnum Unidade { get; set; }
         public TurnoEnum Turno { get; set; }
 
+        public ICollection<Turma> Turmas { get; set; } = new List<Turma>();
     }
 }
