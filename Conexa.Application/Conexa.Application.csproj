@@ -10,4 +10,8 @@
     <ProjectReference Include="..\Conexa.Domain\Conexa.Domain.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="services\" />
+  </ItemGroup>
+
 </Project>
