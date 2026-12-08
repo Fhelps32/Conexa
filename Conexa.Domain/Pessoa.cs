@@ -7,8 +7,9 @@ namespace Conexa.Domain
 
         public int IdPessoa { get; set; }
 
-        public int IdCurso { get; set; }
-        public Curso Curso { get; set; }
+        public int IdTurma { get; set; }
+        public Turma Turma { get; set; } = null!;
+
         public int Idade { get; set; }
         public string Nome { get; set; } = string.Empty;
         public string Telefone { get; set; } = string.Empty;

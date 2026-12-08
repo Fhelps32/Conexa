@@ -8,9 +8,6 @@ namespace Conexa.Domain
     {
         public int IdCurso { get; set; }
         public string Nome { get; set; } = String.Empty;
-        public int Periodo { get; set; }
-
-
 
         public EscolaridadeEnum Escolaridade { get; set; }
         public UnidadeEnum Unidade { get; set; }
