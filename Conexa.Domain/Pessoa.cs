@@ -24,7 +24,9 @@ namespace Conexa.Domain
 
         public bool Contatado { get; set; }
         public bool FormsRespondido { get; set; }
-        public DateTime DataContatado { get; set; }
-        public DateTime DataRespondido { get; set; }
+        public DateTime? DataContatado { get; set; }
+        public DateTime? DataRespondido { get; set; }
+
+        public ICollection<RespostaForms> Respostas { get; set; } = new List<RespostaForms>();
     }
 }
