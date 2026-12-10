@@ -66,3 +66,7 @@ dotnet run --project Conexa.API
 ```
 
 Swagger: `http://localhost:5042/swagger`.
+
+## Documentação
+
+- [Análise arquitetural e de segurança](docs/ARQUITETURA.md): diagnóstico, recomendações e plano de implementação.
