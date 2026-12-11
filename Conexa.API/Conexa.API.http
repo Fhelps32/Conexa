@@ -1,6 +1,31 @@
 @Conexa.API_HostAddress = http://localhost:5042
 
-GET {{Conexa.API_HostAddress}}/weatherforecast/
+GET {{Conexa.API_HostAddress}}/api/indicadores/resumo
 Accept: application/json
+
+###
+
+GET {{Conexa.API_HostAddress}}/api/indicadores/motivos?somenteEvasao=true
+Accept: application/json
+
+###
+
+GET {{Conexa.API_HostAddress}}/api/indicadores/cursos
+Accept: application/json
+
+###
+
+POST {{Conexa.API_HostAddress}}/api/forms/1/respostas
+Content-Type: application/json
+
+{
+  "matricula": "2021001234",
+  "motivoPrincipal": "DificuldadeFinanceira",
+  "motivosSecundarios": ["IncompatibilidadeDeHorario"],
+  "notaSatisfacaoGeral": 4,
+  "recomendariaInstituicao": true,
+  "pretendeRetornar": true,
+  "sugestoes": "Mais opções de bolsa e financiamento."
+}
 
 ###
