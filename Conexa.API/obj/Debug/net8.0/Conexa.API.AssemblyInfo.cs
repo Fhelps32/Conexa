@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Conexa.API")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+54a7f3066ded25563f2ce41f0254a1c63fc3d9f2")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+56b90f6e7c402c519f98771071455797dd6e8286")]
 [assembly: System.Reflection.AssemblyProductAttribute("Conexa.API")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Conexa.API")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
