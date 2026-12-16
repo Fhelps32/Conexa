@@ -14,3 +14,10 @@ export interface FiltroEgressos {
   idCurso?: number
   situacao?: Situacao
 }
+
+export interface ResumoEgressos {
+  total: number
+  formados: number
+  transferidos: number
+  evadidos: number
+}

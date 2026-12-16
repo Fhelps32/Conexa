@@ -1,5 +1,3 @@
-import { FolderOpen } from 'lucide-react'
-
 interface EmConstrucaoProps {
   titulo: string
 }
@@ -7,14 +5,16 @@ interface EmConstrucaoProps {
 export function EmConstrucao({ titulo }: EmConstrucaoProps) {
   return (
     <section>
-      <h1 className="text-xl font-semibold text-aero-800">{titulo}</h1>
+      <span className="rotulo">Em preparação</span>
+      <h1 className="mt-3 text-[1.65rem] font-semibold tracking-tight text-aero-800">{titulo}</h1>
 
-      <div className="mt-12 flex flex-col items-center gap-2 text-center text-texto-suave">
-        <span className="mb-2 grid size-14 place-items-center rounded-xl bg-pasta-100 text-pasta-600">
-          <FolderOpen size={28} />
-        </span>
-        <p className="font-semibold text-texto">Esta folha ainda está em branco.</p>
-        <p className="text-sm">Vamos preenchê-la nas próximas etapas.</p>
+      <div className="mt-12 flex justify-center">
+        <div className="entrar">
+          <div className="fita w-80 rotate-2 bg-[#fbe9a6] px-6 pt-8 pb-7 text-center shadow-[0_12px_24px_-10px_rgb(60_45_20/0.45)] [background-image:var(--textura-papel)]">
+            <p className="font-medium text-aero-800">Esta folha ainda está em branco.</p>
+            <p className="mt-2 text-sm text-pasta-700">Vamos preenchê-la nas próximas etapas.</p>
+          </div>
+        </div>
       </div>
     </section>
   )
