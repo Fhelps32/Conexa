@@ -27,3 +27,32 @@ export interface OpcoesEtiqueta {
   formularios: FormularioResumo[]
   perguntas: PerguntaResumo[]
 }
+
+export type FiltroUso = 'qualquer' | 'com' | 'sem'
+
+export type FaixaEgressos = 'qualquer' | 'nenhum' | 'ate5' | 'de6a10' | 'mais10'
+
+export interface FiltroEtiquetas {
+  busca: string
+  tipo?: TipoEtiqueta
+  idCurso?: number
+  perguntas: FiltroUso
+  formularios: FiltroUso
+  disparos: FiltroUso
+  egressos: FaixaEgressos
+}
+
+export interface EtiquetaResumo extends Etiqueta {
+  nomesCursos: string[]
+  usosEmPerguntas: number
+  usosEmFormularios: number
+  usosEmDisparos: number
+  quantidadeEgressos: number
+}
+
+export interface ResumoEtiquetas {
+  total: number
+  genericas: number
+  especificas: number
+  semUso: number
+}
