@@ -1,8 +1,8 @@
 import { cursos, pessoas, turmas } from '@/mocks/db'
 import { paginar, simularAtraso } from '@/mocks/utils'
-import type { Pessoa } from '@/domain'
+import { Situacao, type Pessoa } from '@/domain'
 import type { PaginaRequest, PaginaResultado } from '@/shared/types/paginacao'
-import type { EgressoResumo, FiltroEgressos } from '../types'
+import type { EgressoResumo, FiltroEgressos, ResumoEgressos } from '../types'
 import type { EgressosService } from './EgressosService'
 
 export class EgressosMockService implements EgressosService {
@@ -19,6 +19,18 @@ export class EgressosMockService implements EgressosService {
     )
 
     return paginar(filtradas.map((p) => this.paraResumo(p)), pagina)
+  }
+
+  async obterResumo(): Promise<ResumoEgressos> {
+    await simularAtraso()
+    const contar = (situacoes: Situacao[]) => pessoas.filter((p) => situacoes.includes(p.situacao)).length
+
+    return {
+      total: pessoas.length,
+      formados: contar([Situacao.Formado]),
+      transferidos: contar([Situacao.Transferido]),
+      evadidos: contar([Situacao.Trancado, Situacao.NaoRenovado, Situacao.Desistente]),
+    }
   }
 
   private turmaDa(pessoa: Pessoa) {
