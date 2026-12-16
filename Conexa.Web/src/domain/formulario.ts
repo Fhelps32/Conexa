@@ -27,3 +27,16 @@ export interface Formulario {
   dataCriacao: string
   perguntas: Pergunta[]
 }
+
+export interface FormularioResumo {
+  idFormulario: number
+  titulo: string
+  status: StatusFormulario
+  quantidadePerguntas: number
+}
+
+export interface PerguntaResumo {
+  idPergunta: number
+  texto: string
+  tipo: TipoPergunta
+}

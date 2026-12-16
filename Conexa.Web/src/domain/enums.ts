@@ -1,10 +1,5 @@
-/*
- * Enums do domínio, com os MESMOS números do back-end (Conexa.Domain/Enum).
- */
-
 type ValorDe<T> = T[keyof T]
 
-  
 export const Escolaridade = { ColegioDeAplicacao: 1, Graduacao: 2, PosGraduacao: 3 } as const
 export type Escolaridade = ValorDe<typeof Escolaridade>
 
@@ -60,4 +55,18 @@ export const rotuloTipoPergunta: Record<TipoPergunta, string> = {
   3: 'Nota (1 a 5)',
   4: 'Sim ou não',
   5: 'Texto livre',
+}
+
+export const TipoEtiqueta = { Generica: 1, Especifica: 2 } as const
+export type TipoEtiqueta = ValorDe<typeof TipoEtiqueta>
+
+export const rotuloTipoEtiqueta: Record<TipoEtiqueta, string> = {
+  1: 'Genérica',
+  2: 'Específica',
+}
+
+export const rotuloStatusFormulario: Record<StatusFormulario, string> = {
+  1: 'Rascunho',
+  2: 'Publicado',
+  3: 'Arquivado',
 }

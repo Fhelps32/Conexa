@@ -1,4 +1,4 @@
-import { ClipboardList, GraduationCap, MessageCircleQuestionMark, Send, type LucideIcon } from 'lucide-react'
+import { ClipboardList, GraduationCap, MessageCircleQuestionMark, Send, Tags, type LucideIcon } from 'lucide-react'
 
 export interface Aba {
   caminho: string
@@ -17,18 +17,15 @@ export const secoes: Secao[] = [
     caminho: '/egressos',
     titulo: 'Egressos',
     icone: GraduationCap,
-    abas: [
-      { caminho: '/egressos/lista', titulo: 'Lista' },
-      { caminho: '/egressos/cargas', titulo: 'Cargas' },
-    ],
+    abas: [{ caminho: '/egressos/lista', titulo: 'Lista' }],
   },
   {
     caminho: '/perguntas',
     titulo: 'Perguntas',
     icone: MessageCircleQuestionMark,
     abas: [
-      { caminho: '/perguntas/banco', titulo: 'Banco de perguntas' },
-      { caminho: '/perguntas/nova', titulo: 'Nova pergunta' },
+      { caminho: '/perguntas/lista', titulo: 'Lista' },
+      { caminho: '/perguntas/criar', titulo: 'Criar' },
     ],
   },
   {
@@ -36,9 +33,8 @@ export const secoes: Secao[] = [
     titulo: 'Formulários',
     icone: ClipboardList,
     abas: [
-      { caminho: '/formularios/rascunhos', titulo: 'Rascunhos' },
-      { caminho: '/formularios/publicados', titulo: 'Publicados' },
-      { caminho: '/formularios/arquivados', titulo: 'Arquivados' },
+      { caminho: '/formularios/lista', titulo: 'Lista' },
+      { caminho: '/formularios/criar', titulo: 'Criar' },
     ],
   },
   {
@@ -46,9 +42,17 @@ export const secoes: Secao[] = [
     titulo: 'Disparos',
     icone: Send,
     abas: [
-      { caminho: '/disparos/andamento', titulo: 'Em andamento' },
-      { caminho: '/disparos/historico', titulo: 'Histórico' },
-      { caminho: '/disparos/novo', titulo: 'Novo disparo' },
+      { caminho: '/disparos/lista', titulo: 'Lista' },
+      { caminho: '/disparos/criar', titulo: 'Criar' },
+    ],
+  },
+  {
+    caminho: '/etiquetas',
+    titulo: 'Etiquetas',
+    icone: Tags,
+    abas: [
+      { caminho: '/etiquetas/lista', titulo: 'Lista' },
+      { caminho: '/etiquetas/criar', titulo: 'Criar' },
     ],
   },
 ]
