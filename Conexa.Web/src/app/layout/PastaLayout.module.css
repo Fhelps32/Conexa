@@ -1,0 +1,116 @@
+.fundo {
+  height: 100%;
+  padding: 1rem;
+  background: var(--color-fundo);
+}
+
+.pasta {
+  display: flex;
+  height: 100%;
+  overflow: hidden;
+  background: var(--color-pasta-300);
+  border-radius: var(--radius-pasta);
+  box-shadow: var(--shadow-pasta);
+}
+
+.lombada {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+  width: 15rem;
+  padding: 1.25rem 0.75rem;
+  background: var(--color-aero-800);
+  transition: width 0.2s ease;
+}
+
+.lombadaFechada {
+  width: 4.5rem;
+}
+
+.itemMenu {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: 0.5rem;
+  color: var(--color-aero-200);
+  font-weight: 500;
+  font-size: 0.9rem;
+  white-space: nowrap;
+  overflow: hidden;
+  transition: background 0.15s, color 0.15s;
+}
+
+.itemMenu:hover {
+  background: rgb(255 255 255 / 0.06);
+  color: white;
+}
+
+.itemMenuAtivo,
+.itemMenuAtivo:hover {
+  background: rgb(255 255 255 / 0.1);
+  color: white;
+  box-shadow: inset 3px 0 0 var(--color-pasta-300);
+}
+
+.corpo {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0.875rem 1.25rem 1.25rem;
+}
+
+.abas {
+  display: flex;
+  gap: 0.25rem;
+  padding-left: 1rem;
+}
+
+.aba {
+  padding: 0.45rem 1rem 0.55rem;
+  background: var(--cor-aba);
+  border-radius: 0.5rem 0.5rem 0 0;
+  color: white;
+  font-weight: 500;
+  font-size: 0.85rem;
+  filter: saturate(0.6) brightness(1.1);
+  transform: translateY(3px);
+  transition: transform 0.15s, filter 0.15s;
+}
+
+.aba:hover {
+  filter: none;
+  transform: translateY(1px);
+}
+
+.abaAtiva,
+.abaAtiva:hover {
+  filter: none;
+  transform: none;
+  font-weight: 600;
+}
+
+
+.folhas {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.folhaDeTras {
+  position: absolute;
+  inset: 5px -4px -4px 5px;
+  background: var(--color-pasta-100);
+  border-radius: var(--radius-folha);
+}
+
+.folha {
+  position: relative;
+  height: 100%;
+  overflow: auto;
+  padding: 1.5rem 1.75rem;
+  background: var(--color-folha);
+  border-radius: var(--radius-folha);
+  box-shadow: var(--shadow-suave);
+}

@@ -1,0 +1,46 @@
+@theme static {
+  /* Azul-marinho / aço: lombada, títulos, botões */
+  --color-aero-50: #f4f6f9;
+  --color-aero-100: #e3e9f1;
+  --color-aero-200: #c7d3e2;
+  --color-aero-300: #9fb3cb;
+  --color-aero-400: #7290b0;
+  --color-aero-500: #4d6f94;
+  --color-aero-600: #3a5878;
+  --color-aero-700: #2d4661;
+  --color-aero-800: #22364c;
+  --color-aero-900: #182739;
+
+  /* Ocre: corpo da pasta, destaques */
+  --color-pasta-50: #fbf8f0;
+  --color-pasta-100: #f4ecd8;
+  --color-pasta-200: #e9dbb3;
+  --color-pasta-300: #dcc48a;
+  --color-pasta-400: #cfae66;
+  --color-pasta-500: #bb944a;
+  --color-pasta-600: #9a783a;
+  --color-pasta-700: #765c2e;
+
+  /* Cores das abas */
+  --color-aba-1: #4d6f94; /* azul aço */
+  --color-aba-2: #5f8a72; /* verde sálvia */
+  --color-aba-3: #a8654d; /* terracota */
+  --color-aba-4: #75668f; /* ameixa */
+  --color-aba-5: #4f878c; /* petróleo */
+
+  /* Neutros */
+  --color-folha: #ffffff;
+  --color-fundo: #eef1f5;
+  --color-borda: #dfe4eb;
+  --color-texto: #1d2733;
+  --color-texto-suave: #66727f;
+
+  --font-sans: 'Inter Variable', 'Segoe UI', system-ui, sans-serif;
+
+  /* Sombras discretas */
+  --shadow-suave: 0 1px 2px rgb(24 39 57 / 0.08);
+  --shadow-pasta: 0 10px 30px -12px rgb(24 39 57 / 0.25);
+
+  --radius-pasta: 1rem;
+  --radius-folha: 0.75rem;
+}
