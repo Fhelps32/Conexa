@@ -1,0 +1,62 @@
+import { CircleCheck, Plus } from 'lucide-react'
+import { rotuloTipoPergunta } from '@/domain'
+import { EtiquetaVisual } from '@/features/etiquetas/components/EtiquetaVisual'
+import type { EtiquetaOpcao, PerguntaCriadaInfo } from '../types'
+import { PreviaPergunta } from './PreviaPergunta'
+
+interface PerguntaCriadaProps {
+  pergunta: PerguntaCriadaInfo
+  etiquetas: EtiquetaOpcao[]
+  onCriarOutra: () => void
+}
+
+export function PerguntaCriada({ pergunta, etiquetas, onCriarOutra }: PerguntaCriadaProps) {
+  const escolhidas = etiquetas.filter((e) => pergunta.idsEtiquetas.includes(e.idEtiqueta))
+
+  return (
+    <div role="status" className="entrar mx-auto max-w-xl">
+      <div className="ficha-pautada fita relative rounded-xl border border-borda px-8 pt-9 pb-7 shadow-papel">
+        <div className="text-center">
+          <span className="mx-auto grid size-14 place-items-center rounded-full bg-ok-fundo text-ok">
+            <CircleCheck size={30} aria-hidden="true" />
+          </span>
+          <h2 ref={(el) => el?.focus()} tabIndex={-1} className="mt-4 text-2xl font-semibold tracking-tight text-aero-800 outline-none">
+            Pergunta criada!
+          </h2>
+          <p className="mt-1 text-sm text-texto-suave">Ela já está no banco de perguntas e pode entrar em qualquer formulário.</p>
+        </div>
+
+        <div className="mt-6 rounded-lg border border-borda bg-white/70 p-4">
+          <p className="mb-3 font-mono text-[0.65rem] tracking-[0.1em] text-texto-suave uppercase">{rotuloTipoPergunta[pergunta.tipo]}</p>
+          <PreviaPergunta
+            texto={pergunta.texto}
+            ajuda={pergunta.ajuda}
+            tipo={pergunta.tipo}
+            obrigatoria={pergunta.obrigatoria}
+            opcoes={pergunta.opcoes}
+            escala={pergunta.escala ?? { minimo: 1, maximo: 5, rotuloMinimo: '', rotuloMaximo: '' }}
+          />
+        </div>
+
+        {escolhidas.length > 0 && (
+          <div className="mt-4 flex flex-wrap gap-1.5">
+            {escolhidas.map((e) => (
+              <EtiquetaVisual key={e.idEtiqueta} titulo={e.titulo} cor={e.cor} />
+            ))}
+          </div>
+        )}
+
+        <div className="mt-7 flex justify-center">
+          <button
+            type="button"
+            onClick={onCriarOutra}
+            className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-aero-800 px-4 py-2.5 text-sm font-semibold text-white shadow-cartao transition-colors hover:bg-aero-700"
+          >
+            <Plus size={16} aria-hidden="true" />
+            Criar outra pergunta
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}

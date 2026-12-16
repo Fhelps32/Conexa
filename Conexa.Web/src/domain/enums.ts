@@ -52,7 +52,7 @@ export const rotuloSituacao: Record<Situacao, string> = {
 export const rotuloTipoPergunta: Record<TipoPergunta, string> = {
   1: 'Escolha única',
   2: 'Múltipla escolha',
-  3: 'Nota (1 a 5)',
+  3: 'Nota',
   4: 'Sim ou não',
   5: 'Texto livre',
 }
