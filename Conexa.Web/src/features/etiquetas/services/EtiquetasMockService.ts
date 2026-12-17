@@ -1,4 +1,5 @@
 import { cursos, disparoEtiquetas, etiquetas, formularios, perguntas, pessoas, turmas } from '@/mocks/db'
+import { pessoaNaEtiqueta } from '@/mocks/regras'
 import { paginar, simularAtraso } from '@/mocks/utils'
 import { TipoEtiqueta, type Etiqueta } from '@/domain'
 import type { PaginaRequest, PaginaResultado } from '@/shared/types/paginacao'
@@ -16,13 +17,7 @@ import type {
 import type { EtiquetasService } from './EtiquetasService'
 
 function contarEgressos(etiqueta: Etiqueta): number {
-  return pessoas.filter((pessoa) => {
-    const turma = turmas.find((t) => t.idTurma === pessoa.idTurma)
-    if (!turma) return false
-    const cursoOk = etiqueta.idsCursos.length === 0 || etiqueta.idsCursos.includes(turma.idCurso)
-    const periodoOk = etiqueta.periodosLetivos.length === 0 || etiqueta.periodosLetivos.includes(turma.periodoLetivo)
-    return cursoOk && periodoOk && etiqueta.situacoes.includes(pessoa.situacao)
-  }).length
+  return pessoas.filter((pessoa) => pessoaNaEtiqueta(pessoa, turmas.find((t) => t.idTurma === pessoa.idTurma), etiqueta)).length
 }
 
 function resumir(etiqueta: Etiqueta): EtiquetaResumo {

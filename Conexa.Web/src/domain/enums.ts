@@ -70,3 +70,27 @@ export const rotuloStatusFormulario: Record<StatusFormulario, string> = {
   2: 'Publicado',
   3: 'Arquivado',
 }
+
+export const rotuloUnidade: Record<Unidade, string> = {
+  1: 'Volta Redonda',
+  2: 'Barra do Piraí',
+}
+
+export const rotuloTurno: Record<Turno, string> = {
+  1: 'Matutino',
+  2: 'Integral',
+  3: 'Noturno',
+}
+
+export const rotuloEscolaridade: Record<Escolaridade, string> = {
+  1: 'Colégio de Aplicação',
+  2: 'Graduação',
+  3: 'Pós-graduação',
+}
+
+export const rotuloStatusEnvio: Record<StatusEnvio, string> = {
+  1: 'Na fila',
+  2: 'Enviado',
+  3: 'Falhou',
+  4: 'Respondido',
+}

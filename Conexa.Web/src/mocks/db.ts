@@ -1,6 +1,7 @@
 import {
   Escolaridade,
   Situacao,
+  StatusEnvio,
   StatusFormulario,
   TipoEtiqueta,
   TipoPergunta,
@@ -8,12 +9,14 @@ import {
   Unidade,
   type Curso,
   type Disparo,
+  type EnvioFormulario,
   type Etiqueta,
   type FormularioDoBanco,
   type PerguntaDoBanco,
   type Pessoa,
   type Turma,
 } from '@/domain'
+import { pessoaNaEtiqueta } from './regras'
 
 export const cursos: Curso[] = [
   { idCurso: 1, nome: 'Direito', escolaridade: Escolaridade.Graduacao, unidade: Unidade.VoltaRedonda, turno: Turno.Noturno },
@@ -28,6 +31,10 @@ export const turmas: Turma[] = [
   { idTurma: 3, idCurso: 2, periodo: 8, periodoLetivo: '2025.2' },
   { idTurma: 4, idCurso: 3, periodo: 8, periodoLetivo: '2026.1' },
   { idTurma: 5, idCurso: 4, periodo: 10, periodoLetivo: '2025.2' },
+  { idTurma: 6, idCurso: 1, periodo: 10, periodoLetivo: '2024.2' },
+  { idTurma: 7, idCurso: 2, periodo: 8, periodoLetivo: '2025.1' },
+  { idTurma: 8, idCurso: 3, periodo: 8, periodoLetivo: '2024.1' },
+  { idTurma: 9, idCurso: 4, periodo: 10, periodoLetivo: '2026.1' },
 ]
 
 const nomes = [
@@ -49,7 +56,7 @@ export const pessoas: Pessoa[] = nomes.map((nome, i) => {
 
   return {
     idPessoa: i + 1,
-    idTurma: turmas[i % turmas.length].idTurma,
+    idTurma: turmas[(i * 4) % turmas.length].idTurma,
     nome,
     matricula: `2020${String(i + 1).padStart(4, '0')}`,
     email: `${usuario}@exemplo.com`,
@@ -255,3 +262,29 @@ export const disparoEtiquetas: { idDisparo: number; idEtiqueta: number }[] = [
   { idDisparo: 2, idEtiqueta: 3 },
   { idDisparo: 3, idEtiqueta: 2 },
 ]
+
+export const envios: EnvioFormulario[] = disparos.flatMap((disparo) => {
+  const idsEtiquetas = disparoEtiquetas.filter((d) => d.idDisparo === disparo.idDisparo).map((d) => d.idEtiqueta)
+  const doDisparo = etiquetas.filter((e) => idsEtiquetas.includes(e.idEtiqueta))
+  const publico = pessoas.filter((p) =>
+    doDisparo.some((e) => pessoaNaEtiqueta(p, turmas.find((t) => t.idTurma === p.idTurma), e)),
+  )
+
+  return publico.map((pessoa) => {
+    const sorteio = (pessoa.idPessoa * 3 + disparo.idDisparo) % 5
+    const status = sorteio < 2 ? StatusEnvio.Respondido : sorteio < 4 ? StatusEnvio.Enviado : StatusEnvio.Falhou
+    const dia = new Date(disparo.dataDisparo)
+    dia.setDate(dia.getDate() + 1 + (pessoa.idPessoa % 6))
+
+    return {
+      idEnvioFormulario: disparo.idDisparo * 1000 + pessoa.idPessoa,
+      idDisparo: disparo.idDisparo,
+      idFormulario: disparo.idFormulario,
+      idPessoa: pessoa.idPessoa,
+      status,
+      dataEnvio: status === StatusEnvio.Falhou ? undefined : disparo.dataDisparo,
+      dataExpiracao: disparo.dataLimite,
+      dataResposta: status === StatusEnvio.Respondido ? dia.toISOString() : undefined,
+    }
+  })
+})
