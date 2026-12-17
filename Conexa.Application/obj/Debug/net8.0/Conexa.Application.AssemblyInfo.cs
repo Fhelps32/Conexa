@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Conexa.Application")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+e01b7e15b0e34d407d3fd33db6b8142bd3a26400")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+8fc7d4803389be0856c6189cca8b4dead8973e14")]
 [assembly: System.Reflection.AssemblyProductAttribute("Conexa.Application")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Conexa.Application")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

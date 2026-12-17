@@ -1,22 +1,23 @@
-﻿using Conexa.Application.interfaces;
+using Conexa.Application.interfaces;
 using Conexa.Domain;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Conexa.Infra
 {
-    public class ConexaDbContext : DbContext, IConexaDbContext
+    public class ConexaDbContext(DbContextOptions<ConexaDbContext> options) : DbContext(options), IConexaDbContext
     {
-        public DbSet<Curso> Cursos { get; }
-        public DbSet<Pessoa> Pessoas { get; }
+        // Set<T>() devolve o DbSet gerenciado pelo próprio contexto. Propriedades só com
+        // "get" automático ({ get; }) ficariam nulas, porque o EF não as preenche.
+        public DbSet<Curso> Cursos => Set<Curso>();
+        public DbSet<Turma> Turmas => Set<Turma>();
+        public DbSet<Pessoa> Pessoas => Set<Pessoa>();
+        public DbSet<Forms> Forms => Set<Forms>();
+        public DbSet<RespostaForms> Respostas => Set<RespostaForms>();
 
-        public ConexaDbContext(DbContextOptions<ConexaDbContext> options) : base(options)
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
-           
+            // Aplica todas as classes IEntityTypeConfiguration<T> da pasta Configurations.
+            modelBuilder.ApplyConfigurationsFromAssembly(typeof(ConexaDbContext).Assembly);
         }
     }
 }

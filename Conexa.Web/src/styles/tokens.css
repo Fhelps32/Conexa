@@ -1,0 +1,54 @@
+@theme static {
+  --color-aero-50: #f3f5f8;
+  --color-aero-100: #e2e8f0;
+  --color-aero-200: #c5d0de;
+  --color-aero-300: #9aabc2;
+  --color-aero-400: #6d84a3;
+  --color-aero-500: #4b6587;
+  --color-aero-600: #39506e;
+  --color-aero-700: #2b3f59;
+  --color-aero-800: #1f2f45;
+  --color-aero-900: #152133;
+
+  --color-pasta-50: #fbf7ee;
+  --color-pasta-100: #f3e9d2;
+  --color-pasta-200: #e8d6ad;
+  --color-pasta-300: #d9bf86;
+  --color-pasta-400: #c9a865;
+  --color-pasta-500: #b28d49;
+  --color-pasta-600: #93713a;
+  --color-pasta-700: #6f552d;
+
+  --color-papel: #fdfbf7;
+  --color-papel-2: #f6f1e6;
+  --color-papel-3: #eee6d3;
+
+  --color-div-1: #f28b7d;  --color-div-2: #f6ad5c;  --color-div-3: #f2d264;  --color-div-4: #8fcf86;  --color-div-5: #6fcfbf;  --color-div-6: #7fb0ee;  --color-div-7: #a99bea;  --color-div-8: #ee9cc6;
+  --color-estojo: #1f2633;
+  --color-estojo-escuro: #171c26;
+  --color-estojo-claro: #2b3444;
+
+  --color-ok: #2f6b4b;
+  --color-ok-fundo: #e2f0e7;
+  --color-info: #33557d;
+  --color-info-fundo: #e1eaf5;
+  --color-alerta: #8a5a12;
+  --color-alerta-fundo: #f8ebcf;
+  --color-perigo: #9a3b2a;
+  --color-perigo-fundo: #f6e1dc;
+  --color-neutro: #55606e;
+  --color-neutro-fundo: #e9ecf0;
+
+  --color-borda: #e4ddcd;
+  --color-borda-forte: #cfc4ab;
+  --color-texto: #1c2633;
+  --color-texto-suave: #66707c;
+
+  --font-sans: 'Geist Variable', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, Consolas, monospace;
+
+  --shadow-papel: 0 1px 0 rgb(255 255 255 / 0.6) inset, 0 1px 2px rgb(60 45 20 / 0.08), 0 8px 24px -12px rgb(60 45 20 / 0.25);
+  --shadow-cartao: 0 1px 2px rgb(60 45 20 / 0.06), 0 4px 12px -6px rgb(60 45 20 / 0.15);
+
+  --radius-folha: 0.875rem;
+}

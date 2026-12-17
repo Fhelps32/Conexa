@@ -1,1 +1,11 @@
 .vs/
+bin/
+obj/
+
+# Front-end (Conexa.Web)
+node_modules/
+dist/
+*.local
+.env
+.env.*
+!.env.example
