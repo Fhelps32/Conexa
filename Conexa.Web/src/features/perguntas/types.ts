@@ -1,11 +1,6 @@
-import type { CorEtiqueta, TipoEtiqueta, TipoPergunta } from '@/domain'
+import type { CorEtiqueta, EscalaNota, PerguntaDoBanco, PerguntaResumo, TipoEtiqueta, TipoPergunta } from '@/domain'
 
-export interface EscalaNota {
-  minimo: number
-  maximo: number
-  rotuloMinimo: string
-  rotuloMaximo: string
-}
+export type { EscalaNota } from '@/domain'
 
 export interface NovaPergunta {
   texto: string
@@ -43,4 +38,26 @@ export interface EtiquetaOpcao {
 
 export interface OpcoesPergunta {
   etiquetas: EtiquetaOpcao[]
+  perguntas: PerguntaResumo[]
+}
+
+export type FaixaUsos = 'qualquer' | 'nenhum' | 'de1a2' | 'mais3'
+
+export interface FiltroPerguntas {
+  busca: string
+  tipo?: TipoPergunta
+  idsEtiquetas: number[]
+  usos: FaixaUsos
+}
+
+export interface PerguntaItem extends PerguntaDoBanco {
+  etiquetas: EtiquetaOpcao[]
+  usosEmFormularios: number
+}
+
+export interface ResumoPerguntas {
+  total: number
+  deEscolha: number
+  textoLivre: number
+  semUso: number
 }

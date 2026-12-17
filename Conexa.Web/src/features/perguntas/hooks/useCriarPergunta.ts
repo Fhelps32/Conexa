@@ -11,6 +11,7 @@ export function useCriarPergunta() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['perguntas'] })
       queryClient.invalidateQueries({ queryKey: ['etiquetas'] })
+      queryClient.invalidateQueries({ queryKey: ['formularios'] })
     },
   })
 }
