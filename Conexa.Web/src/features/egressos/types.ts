@@ -1,4 +1,6 @@
-import type { Situacao } from '@/domain'
+import type { CorEtiqueta, Escolaridade, Situacao, StatusEnvio, Turno, Unidade } from '@/domain'
+
+export type StatusContato = 'semContato' | 'aguardando' | 'respondeu'
 
 export interface EgressoResumo {
   idPessoa: number
@@ -7,17 +9,56 @@ export interface EgressoResumo {
   curso: string
   periodoLetivo: string
   situacao: Situacao
+  contato: StatusContato
 }
 
 export interface FiltroEgressos {
-  busca?: string
+  busca: string
   idCurso?: number
-  situacao?: Situacao
+  periodoDe?: string
+  periodoAte?: string
+  situacoes: Situacao[]
+  idEtiqueta?: number
+  contato?: StatusContato
 }
 
 export interface ResumoEgressos {
   total: number
-  formados: number
-  transferidos: number
-  evadidos: number
+  porSituacao: Record<Situacao, number>
+}
+
+export interface EtiquetaDoEgresso {
+  idEtiqueta: number
+  titulo: string
+  cor: CorEtiqueta
+}
+
+export interface OpcoesEgressos {
+  cursos: { idCurso: number; nome: string }[]
+  periodosLetivos: string[]
+  etiquetas: EtiquetaDoEgresso[]
+}
+
+export interface EnvioDoEgresso {
+  idEnvio: number
+  disparo: string
+  formulario: string
+  status: StatusEnvio
+  dataEnvio?: string
+  dataLimite: string
+  dataResposta?: string
+}
+
+export interface FichaEgresso {
+  idPessoa: number
+  nome: string
+  matricula: string
+  email: string
+  telefone: string
+  situacao: Situacao
+  contato: StatusContato
+  curso: { nome: string; escolaridade: Escolaridade; unidade: Unidade; turno: Turno }
+  turma: { periodo: number; periodoLetivo: string }
+  etiquetas: EtiquetaDoEgresso[]
+  envios: EnvioDoEgresso[]
 }

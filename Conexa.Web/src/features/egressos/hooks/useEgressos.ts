@@ -7,7 +7,7 @@ export function useEgressos(filtro: FiltroEgressos, pagina: PaginaRequest) {
   const { egressos } = useServices()
 
   return useQuery({
-    queryKey: ['egressos', filtro, pagina],
+    queryKey: ['egressos', 'lista', filtro, pagina],
     queryFn: () => egressos.listar(filtro, pagina),
     placeholderData: keepPreviousData,
   })

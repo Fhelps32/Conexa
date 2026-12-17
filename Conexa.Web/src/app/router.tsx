@@ -1,6 +1,6 @@
 import { createBrowserRouter, Navigate } from 'react-router'
 import { AppLayout } from './layout/AppLayout'
-import { EgressosPage } from '@/features/egressos/pages/EgressosPage'
+import { ListaEgressosPage } from '@/features/egressos/pages/ListaEgressosPage'
 import { CriarEtiquetaPage } from '@/features/etiquetas/pages/CriarEtiquetaPage'
 import { ListaEtiquetasPage } from '@/features/etiquetas/pages/ListaEtiquetasPage'
 import { CriarPerguntaPage } from '@/features/perguntas/pages/CriarPerguntaPage'
@@ -19,7 +19,7 @@ export const router = createBrowserRouter([
         path: 'egressos',
         children: [
           { index: true, element: <Navigate to="lista" replace /> },
-          { path: 'lista', element: <EgressosPage /> },
+          { path: 'lista', element: <ListaEgressosPage /> },
         ],
       },
       {
