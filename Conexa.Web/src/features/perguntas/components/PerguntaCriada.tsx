@@ -1,4 +1,5 @@
-import { CircleCheck, Plus } from 'lucide-react'
+import { useNavigate } from 'react-router'
+import { CircleCheck, List, Plus } from 'lucide-react'
 import { rotuloTipoPergunta } from '@/domain'
 import { EtiquetaVisual } from '@/features/etiquetas/components/EtiquetaVisual'
 import type { EtiquetaOpcao, PerguntaCriadaInfo } from '../types'
@@ -11,6 +12,7 @@ interface PerguntaCriadaProps {
 }
 
 export function PerguntaCriada({ pergunta, etiquetas, onCriarOutra }: PerguntaCriadaProps) {
+  const navigate = useNavigate()
   const escolhidas = etiquetas.filter((e) => pergunta.idsEtiquetas.includes(e.idEtiqueta))
 
   return (
@@ -46,11 +48,19 @@ export function PerguntaCriada({ pergunta, etiquetas, onCriarOutra }: PerguntaCr
           </div>
         )}
 
-        <div className="mt-7 flex justify-center">
+        <div className="mt-7 flex flex-wrap justify-center gap-3">
+          <button
+            type="button"
+            onClick={() => navigate('/perguntas/lista', { state: { idNovaPergunta: pergunta.idPergunta } })}
+            className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-aero-800 px-4 py-2.5 text-sm font-semibold text-white shadow-cartao transition-colors hover:bg-aero-700"
+          >
+            <List size={16} aria-hidden="true" />
+            Ver na lista
+          </button>
           <button
             type="button"
             onClick={onCriarOutra}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-aero-800 px-4 py-2.5 text-sm font-semibold text-white shadow-cartao transition-colors hover:bg-aero-700"
+            className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-borda-forte bg-white px-4 py-2.5 text-sm font-semibold text-aero-800 transition-colors hover:border-aero-400"
           >
             <Plus size={16} aria-hidden="true" />
             Criar outra pergunta

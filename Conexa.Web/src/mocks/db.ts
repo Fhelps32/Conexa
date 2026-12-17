@@ -7,9 +7,10 @@ import {
   Turno,
   Unidade,
   type Curso,
+  type Disparo,
   type Etiqueta,
-  type FormularioResumo,
-  type PerguntaResumo,
+  type FormularioDoBanco,
+  type PerguntaDoBanco,
   type Pessoa,
   type Turma,
 } from '@/domain'
@@ -56,24 +57,113 @@ export const pessoas: Pessoa[] = nomes.map((nome, i) => {
     situacao: situacoes[i % situacoes.length],
   }
 })
-export const perguntas: PerguntaResumo[] = [
-  { idPergunta: 1, texto: 'Você está trabalhando atualmente?', tipo: TipoPergunta.SimNao },
-  { idPergunta: 2, texto: 'Sua área de atuação tem relação com o curso?', tipo: TipoPergunta.SimNao },
-  { idPergunta: 3, texto: 'Qual é a sua faixa salarial atual?', tipo: TipoPergunta.EscolhaUnica },
-  { idPergunta: 4, texto: 'Como você avalia a formação recebida na UGB?', tipo: TipoPergunta.Nota },
-  { idPergunta: 5, texto: 'Você fez ou faz pós-graduação?', tipo: TipoPergunta.SimNao },
-  { idPergunta: 6, texto: 'Qual foi o principal motivo de ter deixado o curso?', tipo: TipoPergunta.EscolhaUnica },
-  { idPergunta: 7, texto: 'Voltaria a estudar na UGB?', tipo: TipoPergunta.SimNao },
-  { idPergunta: 8, texto: 'Quais competências o curso ajudou a desenvolver?', tipo: TipoPergunta.MultiplaEscolha },
-  { idPergunta: 9, texto: 'Deixe um comentário ou sugestão', tipo: TipoPergunta.TextoLivre },
-  { idPergunta: 10, texto: 'Você abriu o próprio negócio?', tipo: TipoPergunta.SimNao },
+export const perguntas: PerguntaDoBanco[] = [
+  {
+    idPergunta: 1,
+    texto: 'Você está **trabalhando** atualmente?',
+    tipo: TipoPergunta.SimNao,
+    obrigatoria: true,
+    opcoes: [],
+    dataCriacao: '2026-11-02T10:00:00Z',
+  },
+  {
+    idPergunta: 2,
+    texto: 'Sua área de atuação tem relação com o curso?',
+    tipo: TipoPergunta.SimNao,
+    obrigatoria: true,
+    opcoes: [],
+    dataCriacao: '2026-11-02T10:05:00Z',
+  },
+  {
+    idPergunta: 3,
+    texto: 'Qual é a sua faixa salarial atual?',
+    ajuda: 'Considere só a renda do trabalho principal.',
+    tipo: TipoPergunta.EscolhaUnica,
+    obrigatoria: false,
+    opcoes: ['Até 2 salários mínimos', 'De 2 a 5 salários mínimos', 'Mais de 5 salários mínimos'],
+    dataCriacao: '2026-11-02T10:10:00Z',
+  },
+  {
+    idPergunta: 4,
+    texto: 'Como você avalia a *formação* recebida na UGB?',
+    tipo: TipoPergunta.Nota,
+    obrigatoria: true,
+    opcoes: [],
+    escala: { minimo: 1, maximo: 5, rotuloMinimo: 'Muito ruim', rotuloMaximo: 'Excelente' },
+    dataCriacao: '2026-11-05T14:00:00Z',
+  },
+  {
+    idPergunta: 5,
+    texto: 'Você fez ou faz pós-graduação?',
+    tipo: TipoPergunta.SimNao,
+    obrigatoria: false,
+    opcoes: [],
+    dataCriacao: '2026-11-05T14:10:00Z',
+  },
+  {
+    idPergunta: 6,
+    texto: 'Qual foi o **principal motivo** de ter deixado o curso?',
+    tipo: TipoPergunta.EscolhaUnica,
+    obrigatoria: true,
+    opcoes: ['Dificuldade financeira', 'Mudança de cidade', 'Não me identifiquei com o curso', 'Outro motivo'],
+    dataCriacao: '2026-11-09T09:00:00Z',
+  },
+  {
+    idPergunta: 7,
+    texto: 'Voltaria a estudar na UGB?',
+    tipo: TipoPergunta.SimNao,
+    obrigatoria: true,
+    opcoes: [],
+    dataCriacao: '2026-11-09T09:10:00Z',
+  },
+  {
+    idPergunta: 8,
+    texto: 'Quais competências o curso ajudou a desenvolver?',
+    ajuda: 'Marque todas que se aplicam.',
+    tipo: TipoPergunta.MultiplaEscolha,
+    obrigatoria: false,
+    opcoes: ['Comunicação', 'Trabalho em equipe', 'Liderança', 'Raciocínio técnico'],
+    dataCriacao: '2026-11-12T16:00:00Z',
+  },
+  {
+    idPergunta: 9,
+    texto: 'Deixe um comentário ou sugestão',
+    tipo: TipoPergunta.TextoLivre,
+    obrigatoria: false,
+    opcoes: [],
+    dataCriacao: '2026-11-12T16:10:00Z',
+  },
+  {
+    idPergunta: 10,
+    texto: 'Você abriu o __próprio negócio__?',
+    tipo: TipoPergunta.SimNao,
+    obrigatoria: true,
+    opcoes: [],
+    dataCriacao: '2026-11-20T11:00:00Z',
+  },
 ]
 
-export const formularios: FormularioResumo[] = [
-  { idFormulario: 1, titulo: 'Empregabilidade dos formados 2025', status: StatusFormulario.Publicado, quantidadePerguntas: 4 },
-  { idFormulario: 2, titulo: 'Motivos de evasão', status: StatusFormulario.Publicado, quantidadePerguntas: 3 },
-  { idFormulario: 3, titulo: 'Avaliação da formação', status: StatusFormulario.Rascunho, quantidadePerguntas: 3 },
-  { idFormulario: 4, titulo: 'Empreendedorismo entre egressos', status: StatusFormulario.Arquivado, quantidadePerguntas: 3 },
+export const formularios: FormularioDoBanco[] = [
+  { idFormulario: 1, titulo: 'Empregabilidade dos formados 2025', status: StatusFormulario.Publicado, quantidadePerguntas: 4, dataCriacao: '2026-11-03T10:00:00Z' },
+  { idFormulario: 2, titulo: 'Motivos de evasão', status: StatusFormulario.Publicado, quantidadePerguntas: 3, dataCriacao: '2026-11-10T10:00:00Z' },
+  { idFormulario: 3, titulo: 'Avaliação da formação', status: StatusFormulario.Rascunho, quantidadePerguntas: 3, dataCriacao: '2026-11-14T10:00:00Z' },
+  { idFormulario: 4, titulo: 'Empreendedorismo entre egressos', status: StatusFormulario.Arquivado, quantidadePerguntas: 3, dataCriacao: '2026-10-20T10:00:00Z' },
+]
+
+export const formularioPerguntas: { idFormulario: number; idPergunta: number }[] = [
+  { idFormulario: 1, idPergunta: 1 },
+  { idFormulario: 1, idPergunta: 2 },
+  { idFormulario: 1, idPergunta: 3 },
+  { idFormulario: 1, idPergunta: 9 },
+  { idFormulario: 2, idPergunta: 6 },
+  { idFormulario: 2, idPergunta: 7 },
+  { idFormulario: 2, idPergunta: 9 },
+  { idFormulario: 3, idPergunta: 4 },
+  { idFormulario: 3, idPergunta: 8 },
+  { idFormulario: 3, idPergunta: 9 },
+  { idFormulario: 4, idPergunta: 10 },
+  { idFormulario: 4, idPergunta: 4 },
+  { idFormulario: 4, idPergunta: 1 },
 ]
 
 export const etiquetas: Etiqueta[] = [
@@ -151,6 +241,12 @@ export const etiquetas: Etiqueta[] = [
     situacoes: [Situacao.Trancado, Situacao.NaoRenovado],
     dataCriacao: '2026-12-02T08:30:00Z',
   },
+]
+
+export const disparos: Disparo[] = [
+  { idDisparo: 1, idFormulario: 1, nome: 'Formados 2025 · 1ª rodada', dataDisparo: '2026-11-05T12:00:00Z', dataLimite: '2026-11-20T23:59:00Z' },
+  { idDisparo: 2, idFormulario: 1, nome: 'Formados 2025 · lembrete', dataDisparo: '2026-11-22T12:00:00Z', dataLimite: '2026-12-05T23:59:00Z' },
+  { idDisparo: 3, idFormulario: 2, nome: 'Evadidos 2024 e 2025', dataDisparo: '2026-11-12T12:00:00Z', dataLimite: '2026-11-30T23:59:00Z' },
 ]
 
 export const disparoEtiquetas: { idDisparo: number; idEtiqueta: number }[] = [

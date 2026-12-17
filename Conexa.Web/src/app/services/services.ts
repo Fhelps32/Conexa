@@ -2,12 +2,15 @@ import type { EgressosService } from '@/features/egressos/services/EgressosServi
 import { EgressosMockService } from '@/features/egressos/services/EgressosMockService'
 import type { EtiquetasService } from '@/features/etiquetas/services/EtiquetasService'
 import { EtiquetasMockService } from '@/features/etiquetas/services/EtiquetasMockService'
+import type { FormulariosService } from '@/features/formularios/services/FormulariosService'
+import { FormulariosMockService } from '@/features/formularios/services/FormulariosMockService'
 import type { PerguntasService } from '@/features/perguntas/services/PerguntasService'
 import { PerguntasMockService } from '@/features/perguntas/services/PerguntasMockService'
 
 export interface Services {
   egressos: EgressosService
   etiquetas: EtiquetasService
+  formularios: FormulariosService
   perguntas: PerguntasService
 }
 
@@ -15,6 +18,7 @@ export function criarServicosMock(): Services {
   return {
     egressos: new EgressosMockService(),
     etiquetas: new EtiquetasMockService(),
+    formularios: new FormulariosMockService(),
     perguntas: new PerguntasMockService(),
   }
 }
