@@ -1,8 +1,6 @@
 namespace Conexa.Domain.Enum
 {
-    /// <summary>
-    /// Motivo informado pelo próprio egresso para o encerramento do vínculo com a instituição.
-    /// </summary>
+  
     public enum MotivoDesligamentoEnum
     {
         ConclusaoDoCurso = 1,
