@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Conexa.Infra")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+56b90f6e7c402c519f98771071455797dd6e8286")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+e01b7e15b0e34d407d3fd33db6b8142bd3a26400")]
 [assembly: System.Reflection.AssemblyProductAttribute("Conexa.Infra")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Conexa.Infra")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

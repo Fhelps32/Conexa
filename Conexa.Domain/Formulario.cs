@@ -11,6 +11,9 @@ namespace Conexa.Domain
         public int IdFormulario { get; set; }
         public string Titulo { get; set; } = string.Empty;
         public string Descricao { get; set; } = string.Empty;
+        public ICollection<Pergunta> Pergunta { get; set; } = new List<Pergunta>();
+
         
+
     }
 }

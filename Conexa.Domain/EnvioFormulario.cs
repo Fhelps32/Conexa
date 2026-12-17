@@ -8,6 +8,14 @@ namespace Conexa.Domain
 {
     public class EnvioFormulario
     {
-        public int MyProperty { get; set; }
+        public int IdEnvioFormulario { get; set; }
+        public int IdFormulario { get; set; }
+        public int IdPessoa { get; set; }
+        public DateTime DataEnvio { get; set; }
+        public DateTime DataExpiracao { get; set; }
+        public DateTime DataResposta { get; set; }
+
+        public ICollection<Resposta> Resposta { get; set; }
+        public Pessoa Pessoa { get; set; }
     }
 }

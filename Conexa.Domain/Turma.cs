@@ -4,6 +4,7 @@
     {
         public int IdTurma { get; set; }
 
+
         public int IdCurso { get; set; }
         public Curso Curso { get; set; } = null!;
 
