@@ -47,6 +47,16 @@ const nomes = [
   'Úrsula Pinto', 'Vinícius Lopes', 'Wesley Freitas', 'Yasmin Correia', 'Zeca Monteiro',
 ]
 
+const primeirosNomes = [
+  'Amanda', 'Bernardo', 'Camila', 'Daniel', 'Eduarda', 'Fábio', 'Giovana', 'Hugo', 'Ingrid', 'Júlio',
+  'Larissa', 'Marcelo', 'Natália', 'Otávio', 'Paula', 'Renato', 'Sílvia', 'Thiago', 'Vanessa', 'William',
+]
+const sobrenomes = ['Batista', 'Campos', 'Duarte', 'Fonseca', 'Guimarães', 'Machado', 'Nascimento', 'Ramos', 'Siqueira', 'Vieira']
+
+for (let i = 0; nomes.length < 125; i++) {
+  nomes.push(`${primeirosNomes[i % primeirosNomes.length]} ${sobrenomes[(i * 3 + Math.floor(i / primeirosNomes.length)) % sobrenomes.length]}`)
+}
+
 const situacoes = Object.values(Situacao)
 
 export const pessoas: Pessoa[] = nomes.map((nome, i) => {
@@ -280,6 +290,12 @@ export const disparoEtiquetas: { idDisparo: number; idEtiqueta: number }[] = [
   { idDisparo: 4, idEtiqueta: 1 },
 ]
 
+function sorteio(a: number, b: number, sal = 0): number {
+  let x = Math.imul(a, 73856093) ^ Math.imul(b, 19349663) ^ Math.imul(sal, 83492791)
+  x = Math.imul(x ^ (x >>> 13), 1274126177)
+  return ((x ^ (x >>> 16)) >>> 0) / 4294967296
+}
+
 export const envios: EnvioFormulario[] = disparos.flatMap((disparo) => {
   const idsEtiquetas = disparoEtiquetas.filter((d) => d.idDisparo === disparo.idDisparo).map((d) => d.idEtiqueta)
   const doDisparo = etiquetas.filter((e) => idsEtiquetas.includes(e.idEtiqueta))
@@ -288,10 +304,11 @@ export const envios: EnvioFormulario[] = disparos.flatMap((disparo) => {
   )
 
   return publico.map((pessoa) => {
-    const sorteio = (pessoa.idPessoa * 3 + disparo.idDisparo) % 5
-    const status = sorteio < 2 ? StatusEnvio.Respondido : sorteio < 4 ? StatusEnvio.Enviado : StatusEnvio.Falhou
+    const sorte = sorteio(pessoa.idPessoa, disparo.idDisparo, 97)
+    const status = sorte < 0.45 ? StatusEnvio.Respondido : sorte < 0.85 ? StatusEnvio.Enviado : StatusEnvio.Falhou
     const dia = new Date(disparo.dataDisparo)
     dia.setDate(dia.getDate() + 1 + (pessoa.idPessoa % 6))
+    if (dia > new Date()) dia.setTime(Date.now())
 
     const idEnvioFormulario = disparo.idDisparo * 1000 + pessoa.idPessoa
     return {
@@ -308,4 +325,50 @@ export const envios: EnvioFormulario[] = disparos.flatMap((disparo) => {
   })
 })
 
-export const respostas: Resposta[] = []
+const comentarios = [
+  'Gostaria de mais aulas práticas e visitas técnicas.',
+  'Os professores foram muito atenciosos durante todo o curso.',
+  'Seria bom ter mais parcerias com empresas da região para estágio.',
+  'A biblioteca poderia ficar aberta até mais tarde.',
+  'O curso me preparou bem para o mercado de trabalho.',
+  'Senti falta de disciplinas sobre tecnologia e inovação.',
+  'Ótima experiência, recomendo a UGB para quem quer estudar na região.',
+  'Poderia haver mais apoio na busca pelo primeiro emprego.',
+  'Os laboratórios precisam de equipamentos mais novos.',
+  'Gostaria de cursos de extensão para ex-alunos.',
+  'A coordenação sempre esteve disponível para ajudar.',
+  'Mais eventos com ex-alunos seriam uma boa ideia.',
+]
+
+export const respostas: Resposta[] = envios
+  .filter((envio) => envio.status === StatusEnvio.Respondido)
+  .flatMap((envio) =>
+    formularioPerguntas
+      .filter((f) => f.idFormulario === envio.idFormulario)
+      .flatMap(({ idPergunta }): Omit<Resposta, 'idResposta'>[] => {
+        const pergunta = perguntas.find((p) => p.idPergunta === idPergunta)
+        const id = envio.idEnvioFormulario
+        if (!pergunta || (!pergunta.obrigatoria && sorteio(id, idPergunta) < 0.2)) return []
+
+        const base = { idEnvioFormulario: id, idPergunta }
+        const r = sorteio(id, idPergunta + 100)
+        switch (pergunta.tipo) {
+          case TipoPergunta.EscolhaUnica:
+            return [{ ...base, idOpcao: Math.min(pergunta.opcoes.length - 1, Math.floor(r ** 1.4 * pergunta.opcoes.length)) }]
+          case TipoPergunta.MultiplaEscolha: {
+            const marcadas = pergunta.opcoes.map((_, i) => i).filter((i) => sorteio(id, idPergunta * 10 + i) < 0.3 + i * 0.1)
+            return (marcadas.length ? marcadas : [0]).map((idOpcao) => ({ ...base, idOpcao }))
+          }
+          case TipoPergunta.Nota: {
+            const escala = pergunta.escala ?? { minimo: 1, maximo: 5 }
+            const faixa = escala.maximo - escala.minimo + 1
+            return [{ ...base, valorNumero: escala.minimo + Math.min(faixa - 1, Math.floor((1 - r ** 2.2) * faixa)) }]
+          }
+          case TipoPergunta.SimNao:
+            return [{ ...base, valorBooleano: r < 0.64 }]
+          default:
+            return r < 0.65 ? [{ ...base, valorTexto: comentarios[Math.floor(sorteio(id, 7) * comentarios.length)] }] : []
+        }
+      }),
+  )
+  .map((resposta, i) => ({ ...resposta, idResposta: i + 1 }))
