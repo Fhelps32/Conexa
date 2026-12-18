@@ -6,6 +6,7 @@ import { PainelLateral } from '@/shared/components/PainelLateral'
 import { useFichaEgresso } from '../hooks/useFichaEgresso'
 import type { EnvioDoEgresso } from '../types'
 import { ContatoBadge } from './ContatoBadge'
+import { LinkDeResposta } from './LinkDeResposta'
 import { SituacaoBadge } from './SituacaoBadge'
 
 const formatoData = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' })
@@ -53,6 +54,7 @@ function Envio({ envio }: { envio: EnvioDoEgresso }) {
         {envio.dataResposta && ` · respondeu em ${formatarData(envio.dataResposta)}`}
         {envio.status === StatusEnvio.Enviado && ` · prazo ${formatarData(envio.dataLimite)}`}
       </p>
+      {envio.status !== StatusEnvio.Respondido && new Date(envio.dataLimite) > new Date() && <LinkDeResposta codigo={envio.codigo} />}
     </li>
   )
 }

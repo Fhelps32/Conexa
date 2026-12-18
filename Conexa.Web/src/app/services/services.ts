@@ -6,12 +6,15 @@ import type { FormulariosService } from '@/features/formularios/services/Formula
 import { FormulariosMockService } from '@/features/formularios/services/FormulariosMockService'
 import type { PerguntasService } from '@/features/perguntas/services/PerguntasService'
 import { PerguntasMockService } from '@/features/perguntas/services/PerguntasMockService'
+import type { RespostasService } from '@/features/responder/services/RespostasService'
+import { RespostasMockService } from '@/features/responder/services/RespostasMockService'
 
 export interface Services {
   egressos: EgressosService
   etiquetas: EtiquetasService
   formularios: FormulariosService
   perguntas: PerguntasService
+  respostas: RespostasService
 }
 
 export function criarServicosMock(): Services {
@@ -20,5 +23,6 @@ export function criarServicosMock(): Services {
     etiquetas: new EtiquetasMockService(),
     formularios: new FormulariosMockService(),
     perguntas: new PerguntasMockService(),
+    respostas: new RespostasMockService(),
   }
 }

@@ -10,9 +10,11 @@ import { CriarFormularioPage } from '@/features/formularios/pages/CriarFormulari
 import { EditarFormularioPage } from '@/features/formularios/pages/EditarFormularioPage'
 import { ListaFormulariosPage } from '@/features/formularios/pages/ListaFormulariosPage'
 import { ListaPerguntasPage } from '@/features/perguntas/pages/ListaPerguntasPage'
+import { ResponderPage } from '@/features/responder/pages/ResponderPage'
 import { EmConstrucao } from '@/shared/components/EmConstrucao'
 
 export const router = createBrowserRouter([
+  { path: '/responder/:codigo', element: <ResponderPage /> },
   {
     path: '/',
     element: <AppLayout />,

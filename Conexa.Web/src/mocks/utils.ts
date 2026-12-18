@@ -24,3 +24,23 @@ export function removerOnde<T>(lista: T[], condicao: (item: T) => boolean): void
 export function substituirIds(lista: number[], novos: number[]): void {
   lista.splice(0, lista.length, ...novos)
 }
+
+const ALFABETO = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'
+
+export function gerarCodigo(semente: number, tamanho = 22): string {
+  let estado = semente * 2654435761
+  let codigo = ''
+  for (let i = 0; i < tamanho; i++) {
+    estado = (estado ^ (estado >>> 15)) * 2246822519 + 3266489917
+    estado = Math.abs(estado | 0)
+    codigo += ALFABETO[estado % ALFABETO.length]
+  }
+  return codigo
+}
+
+export function diasAPartirDeHoje(dias: number): string {
+  const data = new Date()
+  data.setDate(data.getDate() + dias)
+  data.setHours(23, 59, 0, 0)
+  return data.toISOString()
+}
