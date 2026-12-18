@@ -1,13 +1,13 @@
-import { AlignLeft, CircleDot, Gauge, SquareCheck, ToggleLeft, type LucideIcon } from 'lucide-react'
 import { rotuloTipoPergunta, TipoPergunta } from '@/domain'
 import type { AtributosDoCampo } from '@/shared/components/Campo'
+import { ICONE_DO_TIPO } from './iconesTipo'
 
-const OPCOES: { valor: TipoPergunta; descricao: string; Icone: LucideIcon }[] = [
-  { valor: TipoPergunta.EscolhaUnica, descricao: 'Marca só uma opção.', Icone: CircleDot },
-  { valor: TipoPergunta.MultiplaEscolha, descricao: 'Marca quantas quiser.', Icone: SquareCheck },
-  { valor: TipoPergunta.Nota, descricao: 'Dá uma nota numa escala.', Icone: Gauge },
-  { valor: TipoPergunta.SimNao, descricao: 'Responde sim ou não.', Icone: ToggleLeft },
-  { valor: TipoPergunta.TextoLivre, descricao: 'Escreve com as próprias palavras.', Icone: AlignLeft },
+const OPCOES: { valor: TipoPergunta; descricao: string }[] = [
+  { valor: TipoPergunta.EscolhaUnica, descricao: 'Marca só uma opção.' },
+  { valor: TipoPergunta.MultiplaEscolha, descricao: 'Marca quantas quiser.' },
+  { valor: TipoPergunta.Nota, descricao: 'Dá uma nota numa escala.' },
+  { valor: TipoPergunta.SimNao, descricao: 'Responde sim ou não.' },
+  { valor: TipoPergunta.TextoLivre, descricao: 'Escreve com as próprias palavras.' },
 ]
 
 interface SeletorTipoPerguntaProps {
@@ -19,8 +19,9 @@ interface SeletorTipoPerguntaProps {
 export function SeletorTipoPergunta({ valor, onChange, atributos }: SeletorTipoPerguntaProps) {
   return (
     <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-      {OPCOES.map(({ valor: opcao, descricao, Icone }) => {
+      {OPCOES.map(({ valor: opcao, descricao }) => {
         const ativo = valor === opcao
+        const Icone = ICONE_DO_TIPO[opcao]
         return (
           <label
             key={opcao}

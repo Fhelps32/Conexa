@@ -35,8 +35,28 @@ export interface FormularioResumo {
   quantidadePerguntas: number
 }
 
+export interface FormularioDoBanco extends FormularioResumo {
+  descricao?: string
+  dataCriacao: string
+}
+
 export interface PerguntaResumo {
   idPergunta: number
   texto: string
   tipo: TipoPergunta
+}
+
+export interface EscalaNota {
+  minimo: number
+  maximo: number
+  rotuloMinimo: string
+  rotuloMaximo: string
+}
+
+export interface PerguntaDoBanco extends PerguntaResumo {
+  ajuda?: string
+  obrigatoria: boolean
+  opcoes: string[]
+  escala?: EscalaNota
+  dataCriacao: string
 }
