@@ -9,12 +9,13 @@ interface PerguntasDoFormularioProps {
   invalido: boolean
   onMover: (indice: number, destino: number) => void
   onRemover: (idPergunta: number) => void
+  travado?: boolean
 }
 
 const classeBotao =
   'grid size-7 cursor-pointer place-items-center rounded-md text-texto-suave transition-colors hover:bg-papel-3 hover:text-aero-800 disabled:cursor-default disabled:opacity-30 disabled:hover:bg-transparent'
 
-export function PerguntasDoFormulario({ perguntas, invalido, onMover, onRemover }: PerguntasDoFormularioProps) {
+export function PerguntasDoFormulario({ perguntas, invalido, onMover, onRemover, travado = false }: PerguntasDoFormularioProps) {
   if (perguntas.length === 0) {
     return (
       <div
@@ -56,37 +57,39 @@ export function PerguntasDoFormulario({ perguntas, invalido, onMover, onRemover 
                 <TipoPerguntaBadge tipo={pergunta.tipo} />
               </div>
             </div>
-            <div className="flex shrink-0 items-center gap-0.5">
-              <button
-                type="button"
-                onClick={() => onMover(indice, indice - 1)}
-                disabled={indice === 0}
-                aria-label={`Subir: ${resumo}`}
-                title="Subir"
-                className={classeBotao}
-              >
-                <ArrowUp size={15} aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                onClick={() => onMover(indice, indice + 1)}
-                disabled={indice === perguntas.length - 1}
-                aria-label={`Descer: ${resumo}`}
-                title="Descer"
-                className={classeBotao}
-              >
-                <ArrowDown size={15} aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                onClick={() => onRemover(pergunta.idPergunta)}
-                aria-label={`Tirar do formulário: ${resumo}`}
-                title="Tirar do formulário"
-                className={`${classeBotao} hover:!bg-perigo-fundo hover:!text-perigo`}
-              >
-                <X size={15} aria-hidden="true" />
-              </button>
-            </div>
+            {!travado && (
+              <div className="flex shrink-0 items-center gap-0.5">
+                <button
+                  type="button"
+                  onClick={() => onMover(indice, indice - 1)}
+                  disabled={indice === 0}
+                  aria-label={`Subir: ${resumo}`}
+                  title="Subir"
+                  className={classeBotao}
+                >
+                  <ArrowUp size={15} aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onMover(indice, indice + 1)}
+                  disabled={indice === perguntas.length - 1}
+                  aria-label={`Descer: ${resumo}`}
+                  title="Descer"
+                  className={classeBotao}
+                >
+                  <ArrowDown size={15} aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onRemover(pergunta.idPergunta)}
+                  aria-label={`Tirar do formulário: ${resumo}`}
+                  title="Tirar do formulário"
+                  className={`${classeBotao} hover:!bg-perigo-fundo hover:!text-perigo`}
+                >
+                  <X size={15} aria-hidden="true" />
+                </button>
+              </div>
+            )}
           </li>
         )
       })}

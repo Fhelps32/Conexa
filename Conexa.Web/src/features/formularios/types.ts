@@ -69,3 +69,7 @@ export interface ResumoFormularios {
   rascunhos: number
   nuncaDisparados: number
 }
+
+export interface FormularioEdicao extends FormularioCriadoInfo {
+  quantidadeDisparos: number
+}

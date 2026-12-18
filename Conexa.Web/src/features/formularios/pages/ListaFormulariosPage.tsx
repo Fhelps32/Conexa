@@ -1,17 +1,23 @@
 import { useState, type CSSProperties } from 'react'
-import { NavLink, useLocation } from 'react-router'
-import { Clock, ListChecks, Plus, Search, X } from 'lucide-react'
+import { NavLink } from 'react-router'
+import { Archive, ArchiveRestore, Clock, ListChecks, Plus, Search, X } from 'lucide-react'
 import { rotuloStatusFormulario, StatusFormulario } from '@/domain'
 import { EtiquetaVisual } from '@/features/etiquetas/components/EtiquetaVisual'
+import { AcoesDaLinha, classeBotaoDaLinha } from '@/shared/components/AcoesDaLinha'
+import { AvisoSucesso } from '@/shared/components/AvisoSucesso'
+import { ConfirmarExclusao } from '@/shared/components/ConfirmarExclusao'
 import { FichaIndice } from '@/shared/components/FichaIndice'
 import { Paginacao } from '@/shared/components/Paginacao'
 import { SeletorDeChips } from '@/shared/components/SeletorDeChips'
 import { TextoRico } from '@/shared/components/TextoRico'
+import { useDestaque } from '@/shared/hooks/useDestaque'
+import { plural } from '@/shared/utils/texto'
 import { StatusFormularioBadge } from '../components/StatusFormularioBadge'
+import { useExcluirFormulario, useMudarStatusFormulario } from '../hooks/useEdicaoFormulario'
 import { useFormularios } from '../hooks/useFormularios'
 import { useOpcoesFormulario } from '../hooks/useOpcoesFormulario'
 import { useResumoFormularios } from '../hooks/useResumoFormularios'
-import type { FiltroFormularios, UsoEmDisparos } from '../types'
+import type { FiltroFormularios, FormularioItem, UsoEmDisparos } from '../types'
 
 const TAMANHO_PAGINA = 8
 
@@ -25,7 +31,7 @@ const OPCOES_DISPAROS: { valor: UsoEmDisparos; rotulo: string }[] = [
   { valor: 'usado', rotulo: 'Já disparado' },
 ]
 
-const COLUNAS = ['Formulário', 'Status', 'Etiquetas', 'Disparos', 'Criado em']
+const COLUNAS = ['Formulário', 'Status', 'Etiquetas', 'Disparos', 'Criado em', 'Ações']
 
 const formatoData = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' })
 
@@ -41,8 +47,11 @@ function formatarData(iso: string) {
 export function ListaFormulariosPage() {
   const [filtro, setFiltro] = useState(FILTRO_INICIAL)
   const [pagina, setPagina] = useState(1)
-  const location = useLocation()
-  const idNovoFormulario = (location.state as { idNovoFormulario?: number } | null)?.idNovoFormulario
+  const [paraExcluir, setParaExcluir] = useState<FormularioItem | null>(null)
+  const destaque = useDestaque()
+  const [aviso, setAviso] = useState(destaque?.mensagem ?? '')
+  const excluir = useExcluirFormulario()
+  const mudarStatus = useMudarStatusFormulario()
 
   const { data, isPending, isError, refetch } = useFormularios(filtro, { pagina, tamanho: TAMANHO_PAGINA })
   const resumo = useResumoFormularios()
@@ -53,6 +62,42 @@ export function ListaFormulariosPage() {
   function filtrar<K extends keyof FiltroFormularios>(campo: K, valor: FiltroFormularios[K]) {
     setFiltro((atual) => ({ ...atual, [campo]: valor }))
     setPagina(1)
+  }
+
+  function abrirExclusao(formulario: FormularioItem) {
+    excluir.reset()
+    mudarStatus.reset()
+    setParaExcluir(formulario)
+  }
+
+  function confirmarExclusao() {
+    if (!paraExcluir) return
+    const { idFormulario, titulo } = paraExcluir
+    excluir.mutate(idFormulario, {
+      onSuccess: () => {
+        setParaExcluir(null)
+        setAviso(`O formulário “${titulo}” foi excluído.`)
+        if (data?.itens.length === 1 && pagina > 1) setPagina(pagina - 1)
+      },
+    })
+  }
+
+  function alternarArquivo(formulario: FormularioItem, aoTerminar?: () => void) {
+    const arquivar = formulario.status !== StatusFormulario.Arquivado
+    mudarStatus.mutate(
+      { id: formulario.idFormulario, status: arquivar ? StatusFormulario.Arquivado : StatusFormulario.Publicado },
+      {
+        onSuccess: () => {
+          aoTerminar?.()
+          setAviso(
+            arquivar
+              ? `“${formulario.titulo}” foi arquivado. Ele sai das opções de disparo, mas o histórico continua.`
+              : `“${formulario.titulo}” voltou para os publicados.`,
+          )
+        },
+        onError: () => setAviso(''),
+      },
+    )
   }
 
   function limparFiltros() {
@@ -166,6 +211,14 @@ export function ListaFormulariosPage() {
         </p>
       )}
 
+      <AvisoSucesso mensagem={aviso} onFechar={() => setAviso('')} />
+
+      {mudarStatus.isError && !paraExcluir && (
+        <p role="alert" className="rounded-lg bg-perigo-fundo px-4 py-2.5 text-sm text-perigo">
+          {mudarStatus.error.message}
+        </p>
+      )}
+
       <div className="pilha entrar rounded-lg" style={{ '--ordem': 5 } as CSSProperties}>
         <div className="papel overflow-x-auto rounded-lg border border-borda shadow-cartao">
           <table className="w-full text-sm">
@@ -174,7 +227,7 @@ export function ListaFormulariosPage() {
                 {COLUNAS.map((coluna, i) => (
                   <th
                     key={coluna}
-                    className={`px-4 py-2.5 font-mono text-[0.68rem] font-medium tracking-[0.1em] text-texto-suave uppercase ${i === 3 ? 'text-center' : ''}`}
+                    className={`px-4 py-2.5 font-mono text-[0.68rem] font-medium tracking-[0.1em] text-texto-suave uppercase ${i === 3 ? 'text-center' : ''} ${coluna === 'Ações' ? 'sr-only' : ''}`}
                   >
                     {coluna}
                   </th>
@@ -192,7 +245,8 @@ export function ListaFormulariosPage() {
                 ))}
 
               {data?.itens.map((formulario, indice) => {
-                const novo = formulario.idFormulario === idNovoFormulario
+                const novo = formulario.idFormulario === destaque?.idDestaque
+                const arquivado = formulario.status === StatusFormulario.Arquivado
                 return (
                   <tr
                     key={formulario.idFormulario}
@@ -206,7 +260,7 @@ export function ListaFormulariosPage() {
                         {formulario.titulo}
                         {novo && (
                           <span className="ml-2 inline-block rounded bg-ok px-1.5 py-0.5 align-middle font-mono text-[0.6rem] font-semibold tracking-[0.1em] text-white uppercase">
-                            Novo
+                            {destaque?.rotulo}
                           </span>
                         )}
                       </p>
@@ -256,6 +310,26 @@ export function ListaFormulariosPage() {
                       )}
                     </td>
                     <td className="px-4 py-3 text-xs whitespace-nowrap text-texto-suave">{formatarData(formulario.dataCriacao)}</td>
+                    <td className="w-px px-2 py-2.5">
+                      <AcoesDaLinha
+                        nome={formulario.titulo}
+                        editarEm={`/formularios/${formulario.idFormulario}/editar`}
+                        onExcluir={() => abrirExclusao(formulario)}
+                      >
+                        {formulario.status !== StatusFormulario.Rascunho && (
+                          <button
+                            type="button"
+                            onClick={() => alternarArquivo(formulario)}
+                            disabled={mudarStatus.isPending}
+                            aria-label={`${arquivado ? 'Desarquivar' : 'Arquivar'} ${formulario.titulo}`}
+                            title={arquivado ? 'Desarquivar' : 'Arquivar'}
+                            className={classeBotaoDaLinha}
+                          >
+                            {arquivado ? <ArchiveRestore size={15} aria-hidden="true" /> : <Archive size={15} aria-hidden="true" />}
+                          </button>
+                        )}
+                      </AcoesDaLinha>
+                    </td>
                   </tr>
                 )
               })}
@@ -291,6 +365,37 @@ export function ListaFormulariosPage() {
           {data && data.total > 0 && <Paginacao resultado={data} onMudar={setPagina} />}
         </div>
       </div>
+
+      <ConfirmarExclusao
+        aberto={paraExcluir !== null}
+        titulo="Excluir formulário"
+        nome={paraExcluir?.titulo ?? ''}
+        pendente={excluir.isPending || mudarStatus.isPending}
+        erro={excluir.isError ? excluir.error.message : mudarStatus.isError ? mudarStatus.error.message : undefined}
+        bloqueio={
+          paraExcluir && paraExcluir.quantidadeDisparos > 0 ? (
+            <>
+              <p className="font-semibold">Esse formulário não pode ser excluído.</p>
+              <p className="mt-1">
+                Ele já foi usado em {plural(paraExcluir.quantidadeDisparos, 'disparo', 'disparos')} e as respostas dos egressos dependem dele.
+                {paraExcluir.status === StatusFormulario.Arquivado
+                  ? ' Ele já está arquivado.'
+                  : ' Você pode arquivar: ele sai das opções de disparo, mas as respostas continuam guardadas.'}
+              </p>
+            </>
+          ) : undefined
+        }
+        alternativa={
+          paraExcluir && paraExcluir.status !== StatusFormulario.Arquivado
+            ? { rotulo: 'Arquivar', onClick: () => alternarArquivo(paraExcluir, () => setParaExcluir(null)) }
+            : undefined
+        }
+        consequencia={
+          <p>Ele nunca foi disparado. As perguntas dele continuam no banco de perguntas.</p>
+        }
+        onConfirmar={confirmarExclusao}
+        onFechar={() => setParaExcluir(null)}
+      />
     </section>
   )
 }

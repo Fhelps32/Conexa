@@ -1,10 +1,13 @@
 import type { Etiqueta } from '@/domain'
 import type { PaginaRequest, PaginaResultado } from '@/shared/types/paginacao'
-import type { EtiquetaResumo, FiltroEtiquetas, NovaEtiqueta, OpcoesEtiqueta, ResumoEtiquetas } from '../types'
+import type { EtiquetaEdicao, EtiquetaResumo, FiltroEtiquetas, NovaEtiqueta, OpcoesEtiqueta, ResumoEtiquetas } from '../types'
 
 export interface EtiquetasService {
   listar(filtro: FiltroEtiquetas, pagina: PaginaRequest): Promise<PaginaResultado<EtiquetaResumo>>
   obterResumo(): Promise<ResumoEtiquetas>
   obterOpcoes(): Promise<OpcoesEtiqueta>
   criar(dados: NovaEtiqueta): Promise<Etiqueta>
+  obter(idEtiqueta: number): Promise<EtiquetaEdicao | null>
+  atualizar(idEtiqueta: number, dados: NovaEtiqueta): Promise<Etiqueta>
+  excluir(idEtiqueta: number): Promise<void>
 }

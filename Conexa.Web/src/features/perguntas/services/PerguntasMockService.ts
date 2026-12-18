@@ -1,8 +1,8 @@
-import { cursos, etiquetas, formularioPerguntas, perguntas } from '@/mocks/db'
-import { paginar, simularAtraso } from '@/mocks/utils'
+import { cursos, disparos, etiquetas, formularioPerguntas, formularios, perguntas } from '@/mocks/db'
+import { paginar, removerOnde, simularAtraso, substituirIds } from '@/mocks/utils'
 import { TipoPergunta, type Etiqueta, type PerguntaDoBanco } from '@/domain'
 import type { PaginaRequest, PaginaResultado } from '@/shared/types/paginacao'
-import { ErroDeCampo } from '@/shared/utils/erros'
+import { ErroDeCampo, ErroDeRegra } from '@/shared/utils/erros'
 import { normalizar } from '@/shared/utils/texto'
 import { textoSemFormatacao } from '@/shared/utils/textoRico'
 import type {
@@ -11,7 +11,9 @@ import type {
   FiltroPerguntas,
   NovaPergunta,
   OpcoesPergunta,
+  FormularioDaPergunta,
   PerguntaCriadaInfo,
+  PerguntaEdicao,
   PerguntaItem,
   ResumoPerguntas,
 } from '../types'
@@ -45,6 +47,33 @@ function passaNaFaixa(usos: number, faixa: FaixaUsos): boolean {
       return usos >= 3
     default:
       return true
+  }
+}
+
+function formulariosDa(idPergunta: number): FormularioDaPergunta[] {
+  return formularioPerguntas
+    .filter((f) => f.idPergunta === idPergunta)
+    .map(({ idFormulario }) => ({
+      idFormulario,
+      titulo: formularios.find((f) => f.idFormulario === idFormulario)?.titulo ?? '—',
+      disparado: disparos.some((d) => d.idFormulario === idFormulario),
+    }))
+}
+
+function mesmaResposta(a: Omit<NovaPergunta, 'idsEtiquetas' | 'ajuda'>, b: Omit<NovaPergunta, 'idsEtiquetas' | 'ajuda'>): boolean {
+  return (
+    a.texto === b.texto &&
+    a.tipo === b.tipo &&
+    a.obrigatoria === b.obrigatoria &&
+    JSON.stringify(a.opcoes) === JSON.stringify(b.opcoes) &&
+    JSON.stringify(a.escala ?? null) === JSON.stringify(b.escala ?? null)
+  )
+}
+
+function ligarEtiquetas(idPergunta: number, idsEtiquetas: number[]) {
+  for (const etiqueta of etiquetas) {
+    const outras = etiqueta.idsPerguntas.filter((id) => id !== idPergunta)
+    substituirIds(etiqueta.idsPerguntas, idsEtiquetas.includes(etiqueta.idEtiqueta) ? [...outras, idPergunta] : outras)
   }
 }
 
@@ -100,5 +129,53 @@ export class PerguntasMockService implements PerguntasService {
     }
 
     return { ...dados, idPergunta }
+  }
+
+  async obter(idPergunta: number): Promise<PerguntaEdicao | null> {
+    await simularAtraso()
+    const pergunta = perguntas.find((p) => p.idPergunta === idPergunta)
+    if (!pergunta) return null
+    return {
+      idPergunta,
+      texto: pergunta.texto,
+      ajuda: pergunta.ajuda,
+      tipo: pergunta.tipo,
+      obrigatoria: pergunta.obrigatoria,
+      opcoes: [...pergunta.opcoes],
+      escala: pergunta.escala ? { ...pergunta.escala } : undefined,
+      idsEtiquetas: etiquetas.filter((e) => e.idsPerguntas.includes(idPergunta)).map((e) => e.idEtiqueta),
+      formularios: formulariosDa(idPergunta),
+    }
+  }
+
+  async atualizar(idPergunta: number, dados: NovaPergunta): Promise<PerguntaCriadaInfo> {
+    await simularAtraso(600)
+    const pergunta = perguntas.find((p) => p.idPergunta === idPergunta)
+    if (!pergunta) throw new ErroDeRegra('Essa pergunta não existe mais.')
+
+    const travada = formulariosDa(idPergunta).some((f) => f.disparado)
+    if (travada && !mesmaResposta(pergunta, dados)) {
+      throw new ErroDeRegra('Essa pergunta já foi enviada aos egressos. Só dá para mudar o texto de apoio e as etiquetas.')
+    }
+
+    const chave = normalizar(textoSemFormatacao(dados.texto))
+    const repetida = perguntas.some((p) => p.idPergunta !== idPergunta && normalizar(textoSemFormatacao(p.texto)) === chave)
+    if (repetida) throw new ErroDeCampo('texto', 'Já existe uma pergunta com esse enunciado.')
+
+    const { idsEtiquetas, ...campos } = dados
+    Object.assign(pergunta, { ...campos, ajuda: campos.ajuda, escala: campos.escala })
+    ligarEtiquetas(idPergunta, idsEtiquetas)
+
+    return { ...dados, idPergunta }
+  }
+
+  async excluir(idPergunta: number): Promise<void> {
+    await simularAtraso(500)
+    const usos = formulariosDa(idPergunta)
+    if (usos.length > 0) {
+      throw new ErroDeRegra(`Essa pergunta está em ${usos.length === 1 ? '1 formulário' : `${usos.length} formulários`}. Tire dos formulários antes de excluir.`)
+    }
+    removerOnde(perguntas, (p) => p.idPergunta === idPergunta)
+    ligarEtiquetas(idPergunta, [])
   }
 }

@@ -1,11 +1,12 @@
 import { cursos, disparoEtiquetas, etiquetas, formularios, perguntas, pessoas, turmas } from '@/mocks/db'
 import { pessoaNaEtiqueta } from '@/mocks/regras'
-import { paginar, simularAtraso } from '@/mocks/utils'
+import { paginar, removerOnde, simularAtraso } from '@/mocks/utils'
 import { TipoEtiqueta, type Etiqueta } from '@/domain'
 import type { PaginaRequest, PaginaResultado } from '@/shared/types/paginacao'
-import { ErroDeCampo } from '@/shared/utils/erros'
+import { ErroDeCampo, ErroDeRegra } from '@/shared/utils/erros'
 import { normalizar } from '@/shared/utils/texto'
 import type {
+  EtiquetaEdicao,
   EtiquetaResumo,
   FaixaEgressos,
   FiltroEtiquetas,
@@ -108,5 +109,36 @@ export class EtiquetasMockService implements EtiquetasService {
     }
     etiquetas.push(nova)
     return nova
+  }
+
+  async obter(idEtiqueta: number): Promise<EtiquetaEdicao | null> {
+    await simularAtraso()
+    const etiqueta = etiquetas.find((e) => e.idEtiqueta === idEtiqueta)
+    if (!etiqueta) return null
+    return {
+      ...etiqueta,
+      usosEmDisparos: disparoEtiquetas.filter((d) => d.idEtiqueta === idEtiqueta).length,
+    }
+  }
+
+  async atualizar(idEtiqueta: number, dados: NovaEtiqueta): Promise<Etiqueta> {
+    await simularAtraso(600)
+    const etiqueta = etiquetas.find((e) => e.idEtiqueta === idEtiqueta)
+    if (!etiqueta) throw new ErroDeRegra('Essa etiqueta não existe mais.')
+
+    const repetida = etiquetas.some((e) => e.idEtiqueta !== idEtiqueta && normalizar(e.titulo) === normalizar(dados.titulo))
+    if (repetida) throw new ErroDeCampo('titulo', 'Já existe uma etiqueta com esse título.')
+
+    Object.assign(etiqueta, { ...dados, descricao: dados.descricao })
+    return { ...etiqueta }
+  }
+
+  async excluir(idEtiqueta: number): Promise<void> {
+    await simularAtraso(500)
+    const disparosDela = disparoEtiquetas.filter((d) => d.idEtiqueta === idEtiqueta).length
+    if (disparosDela > 0) {
+      throw new ErroDeRegra('Essa etiqueta já foi usada em disparos e precisa continuar no histórico.')
+    }
+    removerOnde(etiquetas, (e) => e.idEtiqueta === idEtiqueta)
   }
 }

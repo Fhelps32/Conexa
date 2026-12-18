@@ -61,3 +61,13 @@ export interface ResumoPerguntas {
   textoLivre: number
   semUso: number
 }
+
+export interface FormularioDaPergunta {
+  idFormulario: number
+  titulo: string
+  disparado: boolean
+}
+
+export interface PerguntaEdicao extends PerguntaCriadaInfo {
+  formularios: FormularioDaPergunta[]
+}

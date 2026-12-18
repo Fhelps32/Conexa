@@ -2,9 +2,12 @@ import { createBrowserRouter, Navigate } from 'react-router'
 import { AppLayout } from './layout/AppLayout'
 import { ListaEgressosPage } from '@/features/egressos/pages/ListaEgressosPage'
 import { CriarEtiquetaPage } from '@/features/etiquetas/pages/CriarEtiquetaPage'
+import { EditarEtiquetaPage } from '@/features/etiquetas/pages/EditarEtiquetaPage'
 import { ListaEtiquetasPage } from '@/features/etiquetas/pages/ListaEtiquetasPage'
 import { CriarPerguntaPage } from '@/features/perguntas/pages/CriarPerguntaPage'
+import { EditarPerguntaPage } from '@/features/perguntas/pages/EditarPerguntaPage'
 import { CriarFormularioPage } from '@/features/formularios/pages/CriarFormularioPage'
+import { EditarFormularioPage } from '@/features/formularios/pages/EditarFormularioPage'
 import { ListaFormulariosPage } from '@/features/formularios/pages/ListaFormulariosPage'
 import { ListaPerguntasPage } from '@/features/perguntas/pages/ListaPerguntasPage'
 import { EmConstrucao } from '@/shared/components/EmConstrucao'
@@ -28,6 +31,7 @@ export const router = createBrowserRouter([
           { index: true, element: <Navigate to="lista" replace /> },
           { path: 'lista', element: <ListaPerguntasPage /> },
           { path: 'criar', element: <CriarPerguntaPage /> },
+          { path: ':id/editar', element: <EditarPerguntaPage /> },
         ],
       },
       {
@@ -36,6 +40,7 @@ export const router = createBrowserRouter([
           { index: true, element: <Navigate to="lista" replace /> },
           { path: 'lista', element: <ListaFormulariosPage /> },
           { path: 'criar', element: <CriarFormularioPage /> },
+          { path: ':id/editar', element: <EditarFormularioPage /> },
         ],
       },
       {
@@ -52,6 +57,7 @@ export const router = createBrowserRouter([
           { index: true, element: <Navigate to="lista" replace /> },
           { path: 'lista', element: <ListaEtiquetasPage /> },
           { path: 'criar', element: <CriarEtiquetaPage /> },
+          { path: ':id/editar', element: <EditarEtiquetaPage /> },
         ],
       },
     ],

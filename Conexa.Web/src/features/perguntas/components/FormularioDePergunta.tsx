@@ -1,4 +1,4 @@
-import { useState, type CSSProperties, type FormEvent } from 'react'
+import { useState, type CSSProperties, type FormEvent, type ReactNode } from 'react'
 import { CircleAlert, LoaderCircle, RotateCcw, Save } from 'lucide-react'
 import { rotuloTipoEtiqueta, TipoPergunta } from '@/domain'
 import { EtiquetaVisual } from '@/features/etiquetas/components/EtiquetaVisual'
@@ -7,27 +7,18 @@ import { EditorTextoRico } from '@/shared/components/EditorTextoRico'
 import { classeEntrada } from '@/shared/components/estilos'
 import { SecaoFormulario } from '@/shared/components/SecaoFormulario'
 import { SeletorPesquisavel } from '@/shared/components/SeletorPesquisavel'
-import { ErroDeCampo } from '@/shared/utils/erros'
+import { ErroDeCampo, ErroDeRegra } from '@/shared/utils/erros'
 import { semChave } from '@/shared/utils/objeto'
 import { ConfigEscala } from './ConfigEscala'
 import { EditorDeOpcoes } from './EditorDeOpcoes'
 import { PerguntasParecidas } from './PerguntasParecidas'
 import { PreviaPergunta } from './PreviaPergunta'
 import { SeletorTipoPergunta } from './SeletorTipoPergunta'
-import { useCriarPergunta } from '../hooks/useCriarPergunta'
 import { useOpcoesPergunta } from '../hooks/useOpcoesPergunta'
 import { temOpcoes } from '../regras'
-import type { ErrosPergunta, PerguntaCriadaInfo, RascunhoPergunta } from '../types'
+import { RASCUNHO_PERGUNTA_VAZIO } from '../rascunho'
+import type { ErrosPergunta, NovaPergunta, RascunhoPergunta } from '../types'
 import { LIMITE_AJUDA, LIMITE_TEXTO, validarPergunta } from '../validacao'
-
-const RASCUNHO_VAZIO: RascunhoPergunta = {
-  texto: '',
-  ajuda: '',
-  obrigatoria: true,
-  opcoes: ['', ''],
-  escala: { minimo: 1, maximo: 5, rotuloMinimo: '', rotuloMaximo: '' },
-  idsEtiquetas: [],
-}
 
 const ORDEM_DOS_CAMPOS: (keyof RascunhoPergunta)[] = ['texto', 'ajuda', 'tipo', 'opcoes', 'escala']
 
@@ -37,18 +28,34 @@ const FOCO_DO_CAMPO: Partial<Record<keyof RascunhoPergunta, string>> = {
 }
 
 interface FormularioDePerguntaProps {
-  textoInicial?: string
-  onCriada: (pergunta: PerguntaCriadaInfo) => void
+  inicial?: RascunhoPergunta
+  idPergunta?: number
+  travada?: boolean
+  aviso?: ReactNode
+  textoBotao?: string
+  rotuloLimpar?: string
+  onSalvar: (dados: NovaPergunta) => Promise<unknown>
   onUsarExistente?: (idPergunta: number) => void
 }
 
-export function FormularioDePergunta({ textoInicial = '', onCriada, onUsarExistente }: FormularioDePerguntaProps) {
-  const [rascunho, setRascunho] = useState<RascunhoPergunta>({ ...RASCUNHO_VAZIO, texto: textoInicial })
+export function FormularioDePergunta({
+  inicial = RASCUNHO_PERGUNTA_VAZIO,
+  idPergunta,
+  travada = false,
+  aviso,
+  textoBotao = 'Salvar pergunta',
+  rotuloLimpar = 'Limpar formulário',
+  onSalvar,
+  onUsarExistente,
+}: FormularioDePerguntaProps) {
+  const [rascunho, setRascunho] = useState<RascunhoPergunta>(inicial)
   const [tentouEnviar, setTentouEnviar] = useState(false)
   const [errosDoServidor, setErrosDoServidor] = useState<ErrosPergunta>({})
+  const [erroGeral, setErroGeral] = useState('')
+  const [salvando, setSalvando] = useState(false)
 
   const opcoes = useOpcoesPergunta()
-  const criar = useCriarPergunta()
+  const outrasPerguntas = (opcoes.data?.perguntas ?? []).filter((p) => p.idPergunta !== idPergunta)
 
   const validacao = validarPergunta(rascunho)
   const erros: ErrosPergunta = {
@@ -71,73 +78,77 @@ export function FormularioDePergunta({ textoInicial = '', onCriada, onUsarExiste
   }
 
   function limpar() {
-    setRascunho(RASCUNHO_VAZIO)
+    setRascunho(inicial)
     setTentouEnviar(false)
     setErrosDoServidor({})
-    criar.reset()
+    setErroGeral('')
   }
 
-  function enviar(evento: FormEvent) {
+  async function enviar(evento: FormEvent) {
     evento.preventDefault()
     setTentouEnviar(true)
+    setErroGeral('')
 
     if (!validacao.valido) {
       focarPrimeiroErro(validacao.erros)
       return
     }
 
-    criar.mutate(validacao.dados, {
-      onSuccess: (pergunta) => {
-        onCriada(pergunta)
-        setRascunho(RASCUNHO_VAZIO)
-        setTentouEnviar(false)
-      },
-      onError: (erro) => {
-        if (erro instanceof ErroDeCampo) {
-          const novos = { [erro.campo]: erro.message }
-          setErrosDoServidor(novos)
-          focarPrimeiroErro(novos)
-        }
-      },
-    })
+    setSalvando(true)
+    try {
+      await onSalvar(validacao.dados)
+    } catch (erro) {
+      if (erro instanceof ErroDeCampo) {
+        const novos = { [erro.campo]: erro.message }
+        setErrosDoServidor(novos)
+        focarPrimeiroErro(novos)
+      } else {
+        setErroGeral(erro instanceof ErroDeRegra ? erro.message : 'Não foi possível salvar a pergunta. Tente de novo.')
+      }
+    } finally {
+      setSalvando(false)
+    }
   }
 
   return (
     <>
-      {criar.isError && !(criar.error instanceof ErroDeCampo) && (
+      {erroGeral && (
         <p role="alert" className="flex items-center gap-2 rounded-lg bg-perigo-fundo px-4 py-3 text-sm text-perigo">
           <CircleAlert size={18} aria-hidden="true" />
-          Não foi possível salvar a pergunta. Tente de novo.
+          {erroGeral}
         </p>
       )}
 
       <form noValidate onSubmit={enviar} className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_21rem]">
         <div className="space-y-5">
+          {aviso}
           <SecaoFormulario numero={1} titulo="Enunciado" descricao="O que o egresso vai ler." cor="var(--color-div-2)">
-            <Campo
-              id="texto"
-              rotulo="Texto da pergunta"
-              obrigatorio
-              erro={erros.texto}
-              ajuda="Selecione um trecho e use os botões, ou Ctrl+B, Ctrl+I e Ctrl+U."
-              extra={
-                <span className="font-mono text-[0.68rem] font-normal text-texto-suave">
-                  {rascunho.texto.length}/{LIMITE_TEXTO}
-                </span>
-              }
-            >
-              {(atributos) => (
-                <EditorTextoRico
-                  atributos={atributos}
-                  valor={rascunho.texto}
-                  onChange={(texto) => atualizar('texto', texto)}
-                  maxLength={LIMITE_TEXTO}
-                  placeholder="Ex.: Você está **trabalhando na área** em que se formou?"
-                />
-              )}
-            </Campo>
+            <fieldset disabled={travada} className="min-w-0 space-y-5 disabled:opacity-60">
+              <Campo
+                id="texto"
+                rotulo="Texto da pergunta"
+                obrigatorio
+                erro={erros.texto}
+                ajuda="Selecione um trecho e use os botões, ou Ctrl+B, Ctrl+I e Ctrl+U."
+                extra={
+                  <span className="font-mono text-[0.68rem] font-normal text-texto-suave">
+                    {rascunho.texto.length}/{LIMITE_TEXTO}
+                  </span>
+                }
+              >
+                {(atributos) => (
+                  <EditorTextoRico
+                    atributos={atributos}
+                    valor={rascunho.texto}
+                    onChange={(texto) => atualizar('texto', texto)}
+                    maxLength={LIMITE_TEXTO}
+                    placeholder="Ex.: Você está **trabalhando na área** em que se formou?"
+                  />
+                )}
+              </Campo>
 
-            <PerguntasParecidas texto={rascunho.texto} perguntas={opcoes.data?.perguntas ?? []} onUsar={onUsarExistente} />
+              {!travada && <PerguntasParecidas texto={rascunho.texto} perguntas={outrasPerguntas} onUsar={onUsarExistente} />}
+            </fieldset>
 
 
             <Campo
@@ -161,48 +172,50 @@ export function FormularioDePergunta({ textoInicial = '', onCriada, onUsarExiste
           </SecaoFormulario>
 
           <SecaoFormulario numero={2} titulo="Resposta" descricao="Como o egresso vai responder." cor="var(--color-div-6)">
-            <Campo id="tipo" rotulo="Tipo de resposta" obrigatorio grupo erro={erros.tipo}>
-              {(atributos) => (
-                <SeletorTipoPergunta valor={rascunho.tipo} onChange={(tipo) => atualizar('tipo', tipo)} atributos={atributos} />
-              )}
-            </Campo>
-
-            {temOpcoes(rascunho.tipo) && (
-              <Campo id="opcoes" rotulo="Opções" obrigatorio grupo erro={erros.opcoes} ajuda="Enter cria a próxima opção.">
-                {() => (
-                  <EditorDeOpcoes
-                    opcoes={rascunho.opcoes}
-                    onChange={(lista) => atualizar('opcoes', lista)}
-                    multipla={rascunho.tipo === TipoPergunta.MultiplaEscolha}
-                    invalido={Boolean(erros.opcoes)}
-                  />
+            <fieldset disabled={travada} className="min-w-0 space-y-5 disabled:opacity-60">
+              <Campo id="tipo" rotulo="Tipo de resposta" obrigatorio grupo erro={erros.tipo}>
+                {(atributos) => (
+                  <SeletorTipoPergunta valor={rascunho.tipo} onChange={(tipo) => atualizar('tipo', tipo)} atributos={atributos} />
                 )}
               </Campo>
-            )}
 
-            {rascunho.tipo === TipoPergunta.Nota && (
-              <Campo id="escala" rotulo="Escala" obrigatorio grupo erro={erros.escala}>
-                {() => <ConfigEscala escala={rascunho.escala} onChange={(escala) => atualizar('escala', escala)} />}
-              </Campo>
-            )}
+              {temOpcoes(rascunho.tipo) && (
+                <Campo id="opcoes" rotulo="Opções" obrigatorio grupo erro={erros.opcoes} ajuda="Enter cria a próxima opção.">
+                  {() => (
+                    <EditorDeOpcoes
+                      opcoes={rascunho.opcoes}
+                      onChange={(lista) => atualizar('opcoes', lista)}
+                      multipla={rascunho.tipo === TipoPergunta.MultiplaEscolha}
+                      invalido={Boolean(erros.opcoes)}
+                    />
+                  )}
+                </Campo>
+              )}
 
-            <label className="flex cursor-pointer items-center justify-between gap-4 rounded-lg border border-borda-forte bg-white px-4 py-3">
-              <span>
-                <span className="block text-sm font-medium text-aero-800">Resposta obrigatória</span>
-                <span className="block text-xs text-texto-suave">O egresso não consegue enviar o formulário sem responder.</span>
-              </span>
-              <input
-                type="checkbox"
-                role="switch"
-                checked={rascunho.obrigatoria}
-                onChange={(e) => atualizar('obrigatoria', e.target.checked)}
-                className="peer sr-only"
-              />
-              <span
-                aria-hidden="true"
-                className="relative h-6 w-11 shrink-0 rounded-full bg-borda-forte transition-colors peer-checked:bg-aero-700 peer-focus-visible:ring-2 peer-focus-visible:ring-aero-300 after:absolute after:top-0.5 after:left-0.5 after:size-5 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:after:translate-x-5"
-              />
-            </label>
+              {rascunho.tipo === TipoPergunta.Nota && (
+                <Campo id="escala" rotulo="Escala" obrigatorio grupo erro={erros.escala}>
+                  {() => <ConfigEscala escala={rascunho.escala} onChange={(escala) => atualizar('escala', escala)} />}
+                </Campo>
+              )}
+
+              <label className="flex cursor-pointer items-center justify-between gap-4 rounded-lg border border-borda-forte bg-white px-4 py-3">
+                <span>
+                  <span className="block text-sm font-medium text-aero-800">Resposta obrigatória</span>
+                  <span className="block text-xs text-texto-suave">O egresso não consegue enviar o formulário sem responder.</span>
+                </span>
+                <input
+                  type="checkbox"
+                  role="switch"
+                  checked={rascunho.obrigatoria}
+                  onChange={(e) => atualizar('obrigatoria', e.target.checked)}
+                  className="peer sr-only"
+                />
+                <span
+                  aria-hidden="true"
+                  className="relative h-6 w-11 shrink-0 rounded-full bg-borda-forte transition-colors peer-checked:bg-aero-700 peer-focus-visible:ring-2 peer-focus-visible:ring-aero-300 after:absolute after:top-0.5 after:left-0.5 after:size-5 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:after:translate-x-5"
+                />
+              </label>
+            </fieldset>
           </SecaoFormulario>
 
           <SecaoFormulario
@@ -266,18 +279,18 @@ export function FormularioDePergunta({ textoInicial = '', onCriada, onUsarExiste
           <div className="flex gap-2">
             <button
               type="submit"
-              disabled={criar.isPending}
+              disabled={salvando}
               className="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg bg-aero-800 px-4 py-2.5 text-sm font-semibold text-white shadow-cartao transition-colors hover:bg-aero-700 disabled:cursor-wait disabled:opacity-70"
             >
-              {criar.isPending ? <LoaderCircle size={16} className="animate-spin" aria-hidden="true" /> : <Save size={16} aria-hidden="true" />}
-              {criar.isPending ? 'Salvando…' : 'Salvar pergunta'}
+              {salvando ? <LoaderCircle size={16} className="animate-spin" aria-hidden="true" /> : <Save size={16} aria-hidden="true" />}
+              {salvando ? 'Salvando…' : textoBotao}
             </button>
             <button
               type="button"
               onClick={limpar}
-              disabled={criar.isPending}
-              aria-label="Limpar formulário"
-              title="Limpar formulário"
+              disabled={salvando}
+              aria-label={rotuloLimpar}
+              title={rotuloLimpar}
               className="grid size-10 cursor-pointer place-items-center rounded-lg border border-borda-forte bg-white text-texto-suave transition-colors hover:text-aero-800 disabled:opacity-50"
             >
               <RotateCcw size={16} aria-hidden="true" />

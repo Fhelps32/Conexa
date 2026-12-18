@@ -14,3 +14,13 @@ export function paginar<T>(itens: T[], { pagina, tamanho }: PaginaRequest): Pagi
     totalPaginas: Math.max(1, Math.ceil(itens.length / tamanho)),
   }
 }
+
+export function removerOnde<T>(lista: T[], condicao: (item: T) => boolean): void {
+  for (let i = lista.length - 1; i >= 0; i--) {
+    if (condicao(lista[i])) lista.splice(i, 1)
+  }
+}
+
+export function substituirIds(lista: number[], novos: number[]): void {
+  lista.splice(0, lista.length, ...novos)
+}
