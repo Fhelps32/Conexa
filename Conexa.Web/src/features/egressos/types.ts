@@ -41,6 +41,7 @@ export interface OpcoesEgressos {
 
 export interface EnvioDoEgresso {
   idEnvio: number
+  codigo: string
   disparo: string
   formulario: string
   status: StatusEnvio

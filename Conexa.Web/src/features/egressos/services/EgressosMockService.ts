@@ -111,6 +111,7 @@ export class EgressosMockService implements EgressosService {
           const disparo = disparos.find((d) => d.idDisparo === envio.idDisparo)
           return {
             idEnvio: envio.idEnvioFormulario,
+            codigo: envio.codigo,
             disparo: disparo?.nome ?? '—',
             formulario: formularios.find((f) => f.idFormulario === envio.idFormulario)?.titulo ?? '—',
             status: envio.status,

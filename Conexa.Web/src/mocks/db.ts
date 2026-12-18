@@ -10,6 +10,7 @@ import {
   type Curso,
   type Disparo,
   type EnvioFormulario,
+  type Resposta,
   type Etiqueta,
   type FormularioDoBanco,
   type PerguntaDoBanco,
@@ -17,6 +18,7 @@ import {
   type Turma,
 } from '@/domain'
 import { pessoaNaEtiqueta } from './regras'
+import { diasAPartirDeHoje, gerarCodigo } from './utils'
 
 export const cursos: Curso[] = [
   { idCurso: 1, nome: 'Direito', escolaridade: Escolaridade.Graduacao, unidade: Unidade.VoltaRedonda, turno: Turno.Noturno },
@@ -155,6 +157,14 @@ export const formularios: FormularioDoBanco[] = [
   { idFormulario: 2, titulo: 'Motivos de evasão', status: StatusFormulario.Publicado, quantidadePerguntas: 3, dataCriacao: '2026-11-10T10:00:00Z' },
   { idFormulario: 3, titulo: 'Avaliação da formação', status: StatusFormulario.Rascunho, quantidadePerguntas: 3, dataCriacao: '2026-11-14T10:00:00Z' },
   { idFormulario: 4, titulo: 'Empreendedorismo entre egressos', status: StatusFormulario.Arquivado, quantidadePerguntas: 3, dataCriacao: '2026-10-20T10:00:00Z' },
+  {
+    idFormulario: 5,
+    titulo: 'Pesquisa com egressos',
+    descricao: 'Queremos saber como está a sua **vida profissional** depois da UGB. Leva cerca de 3 minutos e ajuda a melhorar os cursos.',
+    status: StatusFormulario.Publicado,
+    quantidadePerguntas: 5,
+    dataCriacao: '2026-12-10T10:00:00Z',
+  },
 ]
 
 export const formularioPerguntas: { idFormulario: number; idPergunta: number }[] = [
@@ -171,6 +181,11 @@ export const formularioPerguntas: { idFormulario: number; idPergunta: number }[]
   { idFormulario: 4, idPergunta: 10 },
   { idFormulario: 4, idPergunta: 4 },
   { idFormulario: 4, idPergunta: 1 },
+  { idFormulario: 5, idPergunta: 1 },
+  { idFormulario: 5, idPergunta: 3 },
+  { idFormulario: 5, idPergunta: 4 },
+  { idFormulario: 5, idPergunta: 8 },
+  { idFormulario: 5, idPergunta: 9 },
 ]
 
 export const etiquetas: Etiqueta[] = [
@@ -254,6 +269,7 @@ export const disparos: Disparo[] = [
   { idDisparo: 1, idFormulario: 1, nome: 'Formados 2025 · 1ª rodada', dataDisparo: '2026-11-05T12:00:00Z', dataLimite: '2026-11-20T23:59:00Z' },
   { idDisparo: 2, idFormulario: 1, nome: 'Formados 2025 · lembrete', dataDisparo: '2026-11-22T12:00:00Z', dataLimite: '2026-12-05T23:59:00Z' },
   { idDisparo: 3, idFormulario: 2, nome: 'Evadidos 2024 e 2025', dataDisparo: '2026-11-12T12:00:00Z', dataLimite: '2026-11-30T23:59:00Z' },
+  { idDisparo: 4, idFormulario: 5, nome: 'Formados · pesquisa geral', dataDisparo: diasAPartirDeHoje(-3), dataLimite: diasAPartirDeHoje(30) },
 ]
 
 export const disparoEtiquetas: { idDisparo: number; idEtiqueta: number }[] = [
@@ -261,6 +277,7 @@ export const disparoEtiquetas: { idDisparo: number; idEtiqueta: number }[] = [
   { idDisparo: 2, idEtiqueta: 1 },
   { idDisparo: 2, idEtiqueta: 3 },
   { idDisparo: 3, idEtiqueta: 2 },
+  { idDisparo: 4, idEtiqueta: 1 },
 ]
 
 export const envios: EnvioFormulario[] = disparos.flatMap((disparo) => {
@@ -276,11 +293,13 @@ export const envios: EnvioFormulario[] = disparos.flatMap((disparo) => {
     const dia = new Date(disparo.dataDisparo)
     dia.setDate(dia.getDate() + 1 + (pessoa.idPessoa % 6))
 
+    const idEnvioFormulario = disparo.idDisparo * 1000 + pessoa.idPessoa
     return {
-      idEnvioFormulario: disparo.idDisparo * 1000 + pessoa.idPessoa,
+      idEnvioFormulario,
       idDisparo: disparo.idDisparo,
       idFormulario: disparo.idFormulario,
       idPessoa: pessoa.idPessoa,
+      codigo: gerarCodigo(idEnvioFormulario),
       status,
       dataEnvio: status === StatusEnvio.Falhou ? undefined : disparo.dataDisparo,
       dataExpiracao: disparo.dataLimite,
@@ -288,3 +307,5 @@ export const envios: EnvioFormulario[] = disparos.flatMap((disparo) => {
     }
   })
 })
+
+export const respostas: Resposta[] = []

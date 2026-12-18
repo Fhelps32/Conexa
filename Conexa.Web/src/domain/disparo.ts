@@ -13,6 +13,7 @@ export interface EnvioFormulario {
   idDisparo: number
   idFormulario: number
   idPessoa: number
+  codigo: string
   status: StatusEnvio
   dataEnvio?: string
   dataExpiracao: string
