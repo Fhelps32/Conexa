@@ -3,15 +3,12 @@ import { CircleCheck, List, Plus } from 'lucide-react'
 import { rotuloSituacao, rotuloTipoEtiqueta, type Etiqueta } from '@/domain'
 import type { OpcoesEtiqueta } from '../types'
 import { EtiquetaVisual } from './EtiquetaVisual'
+import { plural } from '@/shared/utils/texto'
 
 interface EtiquetaCriadaProps {
   etiqueta: Etiqueta
   opcoes?: OpcoesEtiqueta
   onCriarOutra: () => void
-}
-
-function plural(quantidade: number, singular: string, pluralizado: string) {
-  return `${quantidade} ${quantidade === 1 ? singular : pluralizado}`
 }
 
 export function EtiquetaCriada({ etiqueta, opcoes, onCriarOutra }: EtiquetaCriadaProps) {
@@ -55,7 +52,7 @@ export function EtiquetaCriada({ etiqueta, opcoes, onCriarOutra }: EtiquetaCriad
         <div className="mt-7 flex flex-wrap justify-center gap-3">
           <button
             type="button"
-            onClick={() => navigate('/etiquetas/lista', { state: { idNovaEtiqueta: etiqueta.idEtiqueta } })}
+            onClick={() => navigate('/etiquetas/lista', { state: { idDestaque: etiqueta.idEtiqueta, rotulo: 'Nova' } })}
             className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-aero-800 px-4 py-2.5 text-sm font-semibold text-white shadow-cartao transition-colors hover:bg-aero-700"
           >
             <List size={16} aria-hidden="true" />

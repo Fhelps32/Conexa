@@ -1,15 +1,21 @@
 import { useState, type CSSProperties, type ReactNode } from 'react'
-import { NavLink, useLocation } from 'react-router'
+import { NavLink } from 'react-router'
 import { Plus, Search, X } from 'lucide-react'
 import { rotuloSituacao, rotuloTipoEtiqueta, TipoEtiqueta } from '@/domain'
+import { AcoesDaLinha } from '@/shared/components/AcoesDaLinha'
+import { AvisoSucesso } from '@/shared/components/AvisoSucesso'
+import { ConfirmarExclusao } from '@/shared/components/ConfirmarExclusao'
 import { FichaIndice } from '@/shared/components/FichaIndice'
 import { Paginacao } from '@/shared/components/Paginacao'
+import { useDestaque } from '@/shared/hooks/useDestaque'
+import { plural } from '@/shared/utils/texto'
 import { EtiquetaVisual } from '../components/EtiquetaVisual'
 import { TipoEtiquetaBadge } from '../components/TipoEtiquetaBadge'
+import { useExcluirEtiqueta } from '../hooks/useEdicaoEtiqueta'
 import { useEtiquetas } from '../hooks/useEtiquetas'
 import { useOpcoesEtiqueta } from '../hooks/useOpcoesEtiqueta'
 import { useResumoEtiquetas } from '../hooks/useResumoEtiquetas'
-import type { FaixaEgressos, FiltroEtiquetas, FiltroUso } from '../types'
+import type { EtiquetaResumo, FaixaEgressos, FiltroEtiquetas, FiltroUso } from '../types'
 
 const TAMANHO_PAGINA = 8
 
@@ -35,7 +41,7 @@ const OPCOES_EGRESSOS: { valor: FaixaEgressos; rotulo: string }[] = [
   { valor: 'mais10', rotulo: 'Mais de 10' },
 ]
 
-const COLUNAS = ['Etiqueta', 'Tipo', 'Público', 'Perguntas', 'Formulários', 'Disparos', 'Egressos']
+const COLUNAS = ['Etiqueta', 'Tipo', 'Público', 'Perguntas', 'Formulários', 'Disparos', 'Egressos', 'Ações']
 
 const classeSelect =
   'w-full cursor-pointer rounded-lg border border-borda-forte bg-white px-2.5 py-2 text-sm text-texto outline-none focus:border-aero-500 focus:ring-2 focus:ring-aero-100'
@@ -61,17 +67,46 @@ function Contagem({ valor }: { valor: number }) {
   )
 }
 
+function consequenciaDaExclusao(etiqueta: EtiquetaResumo | null) {
+  if (!etiqueta) return ''
+  const usos = [
+    etiqueta.usosEmPerguntas > 0 && plural(etiqueta.usosEmPerguntas, 'pergunta', 'perguntas'),
+    etiqueta.usosEmFormularios > 0 && plural(etiqueta.usosEmFormularios, 'formulário', 'formulários'),
+  ].filter(Boolean)
+  if (usos.length === 0) return 'Ela não está em nenhuma pergunta nem formulário.'
+  return `Ela sai de ${usos.join(' e ')}, que continuam existindo.`
+}
+
 export function ListaEtiquetasPage() {
   const [filtro, setFiltro] = useState(FILTRO_INICIAL)
   const [pagina, setPagina] = useState(1)
-  const location = useLocation()
-  const idNovaEtiqueta = (location.state as { idNovaEtiqueta?: number } | null)?.idNovaEtiqueta
+  const [paraExcluir, setParaExcluir] = useState<EtiquetaResumo | null>(null)
+  const destaque = useDestaque()
+  const [aviso, setAviso] = useState(destaque?.mensagem ?? '')
+  const excluir = useExcluirEtiqueta()
 
   const { data, isPending, isError, refetch } = useEtiquetas(filtro, { pagina, tamanho: TAMANHO_PAGINA })
   const resumo = useResumoEtiquetas()
   const opcoes = useOpcoesEtiqueta()
 
   const temFiltro = JSON.stringify(filtro) !== JSON.stringify(FILTRO_INICIAL)
+
+  function abrirExclusao(etiqueta: EtiquetaResumo) {
+    excluir.reset()
+    setParaExcluir(etiqueta)
+  }
+
+  function confirmarExclusao() {
+    if (!paraExcluir) return
+    const { idEtiqueta, titulo } = paraExcluir
+    excluir.mutate(idEtiqueta, {
+      onSuccess: () => {
+        setParaExcluir(null)
+        setAviso(`A etiqueta “${titulo}” foi excluída.`)
+        if (data?.itens.length === 1 && pagina > 1) setPagina(pagina - 1)
+      },
+    })
+  }
 
   function filtrar<K extends keyof FiltroEtiquetas>(campo: K, valor: FiltroEtiquetas[K]) {
     setFiltro((atual) => ({ ...atual, [campo]: valor }))
@@ -215,6 +250,8 @@ export function ListaEtiquetasPage() {
         </p>
       )}
 
+      <AvisoSucesso mensagem={aviso} onFechar={() => setAviso('')} />
+
       <div className="pilha entrar rounded-lg" style={{ '--ordem': 5 } as CSSProperties}>
         <div className="papel overflow-x-auto rounded-lg border border-borda shadow-cartao">
           <table className="w-full text-sm">
@@ -223,7 +260,7 @@ export function ListaEtiquetasPage() {
                 {COLUNAS.map((coluna, i) => (
                   <th
                     key={coluna}
-                    className={`px-4 py-2.5 font-mono text-[0.68rem] font-medium tracking-[0.1em] text-texto-suave uppercase ${i > 2 ? 'text-center' : ''}`}
+                    className={`py-2.5 font-mono text-[0.68rem] font-medium tracking-[0.1em] text-texto-suave uppercase ${i > 2 ? 'px-2 text-center' : 'px-4'} ${coluna === 'Ações' ? 'sr-only' : ''}`}
                   >
                     {coluna}
                   </th>
@@ -241,7 +278,7 @@ export function ListaEtiquetasPage() {
                 ))}
 
               {data?.itens.map((etiqueta, indice) => {
-                const nova = etiqueta.idEtiqueta === idNovaEtiqueta
+                const nova = etiqueta.idEtiqueta === destaque?.idDestaque
                 return (
                   <tr
                     key={etiqueta.idEtiqueta}
@@ -255,7 +292,7 @@ export function ListaEtiquetasPage() {
                         <EtiquetaVisual titulo={etiqueta.titulo} cor={etiqueta.cor} />
                         {nova && (
                           <span className="rounded bg-ok px-1.5 py-0.5 font-mono text-[0.6rem] font-semibold tracking-[0.1em] text-white uppercase">
-                            Nova
+                            {destaque?.rotulo}
                           </span>
                         )}
                       </div>
@@ -271,17 +308,24 @@ export function ListaEtiquetasPage() {
                         <p className="font-mono text-texto-suave">{etiqueta.periodosLetivos.join(', ')}</p>
                       )}
                     </td>
-                    <td className="px-4 py-3 text-center tabular-nums">
+                    <td className="px-2 py-3 text-center tabular-nums">
                       <Contagem valor={etiqueta.usosEmPerguntas} />
                     </td>
-                    <td className="px-4 py-3 text-center tabular-nums">
+                    <td className="px-2 py-3 text-center tabular-nums">
                       <Contagem valor={etiqueta.usosEmFormularios} />
                     </td>
-                    <td className="px-4 py-3 text-center tabular-nums">
+                    <td className="px-2 py-3 text-center tabular-nums">
                       <Contagem valor={etiqueta.usosEmDisparos} />
                     </td>
-                    <td className="px-4 py-3 text-center tabular-nums">
+                    <td className="px-2 py-3 text-center tabular-nums">
                       <Contagem valor={etiqueta.quantidadeEgressos} />
+                    </td>
+                    <td className="w-px px-2 py-2.5">
+                      <AcoesDaLinha
+                        nome={etiqueta.titulo}
+                        editarEm={`/etiquetas/${etiqueta.idEtiqueta}/editar`}
+                        onExcluir={() => abrirExclusao(etiqueta)}
+                      />
                     </td>
                   </tr>
                 )
@@ -318,6 +362,27 @@ export function ListaEtiquetasPage() {
           {data && data.total > 0 && <Paginacao resultado={data} onMudar={setPagina} />}
         </div>
       </div>
+
+      <ConfirmarExclusao
+        aberto={paraExcluir !== null}
+        titulo="Excluir etiqueta"
+        nome={paraExcluir?.titulo ?? ''}
+        pendente={excluir.isPending}
+        erro={excluir.isError ? excluir.error.message : undefined}
+        bloqueio={
+          paraExcluir && paraExcluir.usosEmDisparos > 0 ? (
+            <>
+              <p className="font-semibold">Essa etiqueta não pode ser excluída.</p>
+              <p className="mt-1">
+                Ela foi usada em {plural(paraExcluir.usosEmDisparos, 'disparo', 'disparos')} e precisa continuar no histórico para explicar quem recebeu cada formulário.
+              </p>
+            </>
+          ) : undefined
+        }
+        consequencia={<p>{consequenciaDaExclusao(paraExcluir)}</p>}
+        onConfirmar={confirmarExclusao}
+        onFechar={() => setParaExcluir(null)}
+      />
     </section>
   )
 }

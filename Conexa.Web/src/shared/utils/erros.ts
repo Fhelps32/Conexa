@@ -7,3 +7,10 @@ export class ErroDeCampo extends Error {
     this.campo = campo
   }
 }
+
+export class ErroDeRegra extends Error {
+  constructor(mensagem: string) {
+    super(mensagem)
+    this.name = 'ErroDeRegra'
+  }
+}

@@ -56,3 +56,7 @@ export interface ResumoEtiquetas {
   especificas: number
   semUso: number
 }
+
+export interface EtiquetaEdicao extends Etiqueta {
+  usosEmDisparos: number
+}

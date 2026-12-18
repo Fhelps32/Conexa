@@ -48,7 +48,7 @@ export function FormularioCriado({ formulario, etiquetas, onCriarOutro }: Formul
         <div className="mt-7 flex flex-wrap justify-center gap-3">
           <button
             type="button"
-            onClick={() => navigate('/formularios/lista', { state: { idNovoFormulario: formulario.idFormulario } })}
+            onClick={() => navigate('/formularios/lista', { state: { idDestaque: formulario.idFormulario, rotulo: 'Novo' } })}
             className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-aero-800 px-4 py-2.5 text-sm font-semibold text-white shadow-cartao transition-colors hover:bg-aero-700"
           >
             <List size={16} aria-hidden="true" />

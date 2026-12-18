@@ -1,16 +1,22 @@
 import { useState, type CSSProperties } from 'react'
-import { NavLink, useLocation } from 'react-router'
+import { Link, NavLink } from 'react-router'
 import { Check, Plus, Search, X } from 'lucide-react'
 import { rotuloTipoPergunta, TipoPergunta } from '@/domain'
 import { EtiquetaVisual } from '@/features/etiquetas/components/EtiquetaVisual'
+import { AcoesDaLinha } from '@/shared/components/AcoesDaLinha'
+import { AvisoSucesso } from '@/shared/components/AvisoSucesso'
+import { ConfirmarExclusao } from '@/shared/components/ConfirmarExclusao'
 import { FichaIndice } from '@/shared/components/FichaIndice'
 import { Paginacao } from '@/shared/components/Paginacao'
 import { TextoRico } from '@/shared/components/TextoRico'
+import { useDestaque } from '@/shared/hooks/useDestaque'
+import { textoSemFormatacao } from '@/shared/utils/textoRico'
 import { TipoPerguntaBadge } from '../components/TipoPerguntaBadge'
+import { useExcluirPergunta, usePergunta } from '../hooks/useEdicaoPergunta'
 import { useOpcoesPergunta } from '../hooks/useOpcoesPergunta'
 import { usePerguntas } from '../hooks/usePerguntas'
 import { useResumoPerguntas } from '../hooks/useResumoPerguntas'
-import type { FaixaUsos, FiltroPerguntas } from '../types'
+import type { FaixaUsos, FiltroPerguntas, PerguntaItem } from '../types'
 
 const TAMANHO_PAGINA = 8
 
@@ -23,7 +29,7 @@ const OPCOES_USOS: { valor: FaixaUsos; rotulo: string }[] = [
   { valor: 'mais3', rotulo: '3 ou mais' },
 ]
 
-const COLUNAS = ['Pergunta', 'Tipo', 'Obrigatória', 'Etiquetas', 'Formulários']
+const COLUNAS = ['Pergunta', 'Tipo', 'Obrigatória', 'Etiquetas', 'Formulários', 'Ações']
 
 const classeSelect =
   'w-full cursor-pointer rounded-lg border border-borda-forte bg-white px-2.5 py-2 text-sm text-texto outline-none focus:border-aero-500 focus:ring-2 focus:ring-aero-100'
@@ -33,8 +39,12 @@ const classeRotulo = 'mb-1 block font-mono text-[0.65rem] tracking-[0.1em] text-
 export function ListaPerguntasPage() {
   const [filtro, setFiltro] = useState(FILTRO_INICIAL)
   const [pagina, setPagina] = useState(1)
-  const location = useLocation()
-  const idNovaPergunta = (location.state as { idNovaPergunta?: number } | null)?.idNovaPergunta
+  const [paraExcluir, setParaExcluir] = useState<PerguntaItem | null>(null)
+  const destaque = useDestaque()
+  const [aviso, setAviso] = useState(destaque?.mensagem ?? '')
+  const excluir = useExcluirPergunta()
+  const emUso = paraExcluir !== null && paraExcluir.usosEmFormularios > 0
+  const detalhes = usePergunta(emUso ? paraExcluir.idPergunta : undefined)
 
   const { data, isPending, isError, refetch } = usePerguntas(filtro, { pagina, tamanho: TAMANHO_PAGINA })
   const resumo = useResumoPerguntas()
@@ -50,6 +60,23 @@ export function ListaPerguntasPage() {
   function alternarEtiqueta(id: number) {
     const atuais = filtro.idsEtiquetas
     filtrar('idsEtiquetas', atuais.includes(id) ? atuais.filter((e) => e !== id) : [...atuais, id])
+  }
+
+  function abrirExclusao(pergunta: PerguntaItem) {
+    excluir.reset()
+    setParaExcluir(pergunta)
+  }
+
+  function confirmarExclusao() {
+    if (!paraExcluir) return
+    const { idPergunta } = paraExcluir
+    excluir.mutate(idPergunta, {
+      onSuccess: () => {
+        setParaExcluir(null)
+        setAviso('A pergunta foi excluída do banco.')
+        if (data?.itens.length === 1 && pagina > 1) setPagina(pagina - 1)
+      },
+    })
   }
 
   function limparFiltros() {
@@ -180,6 +207,8 @@ export function ListaPerguntasPage() {
         </p>
       )}
 
+      <AvisoSucesso mensagem={aviso} onFechar={() => setAviso('')} />
+
       <div className="pilha entrar rounded-lg" style={{ '--ordem': 5 } as CSSProperties}>
         <div className="papel overflow-x-auto rounded-lg border border-borda shadow-cartao">
           <table className="w-full text-sm">
@@ -190,7 +219,7 @@ export function ListaPerguntasPage() {
                     key={coluna}
                     className={`px-4 py-2.5 font-mono text-[0.68rem] font-medium tracking-[0.1em] text-texto-suave uppercase ${
                       i === 2 || i === 4 ? 'text-center' : ''
-                    }`}
+                    } ${coluna === 'Ações' ? 'sr-only' : ''}`}
                   >
                     {coluna}
                   </th>
@@ -208,7 +237,7 @@ export function ListaPerguntasPage() {
                 ))}
 
               {data?.itens.map((pergunta, indice) => {
-                const nova = pergunta.idPergunta === idNovaPergunta
+                const nova = pergunta.idPergunta === destaque?.idDestaque
                 return (
                   <tr
                     key={pergunta.idPergunta}
@@ -222,7 +251,7 @@ export function ListaPerguntasPage() {
                         <TextoRico texto={pergunta.texto} />
                         {nova && (
                           <span className="ml-2 inline-block rounded bg-ok px-1.5 py-0.5 align-middle font-mono text-[0.6rem] font-semibold tracking-[0.1em] text-white uppercase">
-                            Nova
+                            {destaque?.rotulo}
                           </span>
                         )}
                       </p>
@@ -268,6 +297,13 @@ export function ListaPerguntasPage() {
                         </span>
                       )}
                     </td>
+                    <td className="w-px px-2 py-2.5">
+                      <AcoesDaLinha
+                        nome={textoSemFormatacao(pergunta.texto)}
+                        editarEm={`/perguntas/${pergunta.idPergunta}/editar`}
+                        onExcluir={() => abrirExclusao(pergunta)}
+                      />
+                    </td>
                   </tr>
                 )
               })}
@@ -303,6 +339,38 @@ export function ListaPerguntasPage() {
           {data && data.total > 0 && <Paginacao resultado={data} onMudar={setPagina} />}
         </div>
       </div>
+
+      <ConfirmarExclusao
+        aberto={paraExcluir !== null}
+        titulo="Excluir pergunta"
+        nome={paraExcluir ? textoSemFormatacao(paraExcluir.texto) : ''}
+        pendente={excluir.isPending}
+        erro={excluir.isError ? excluir.error.message : undefined}
+        bloqueio={
+          emUso ? (
+            <>
+              <p className="font-semibold">Essa pergunta não pode ser excluída.</p>
+              <p className="mt-1">Ela está nestes formulários. Tire a pergunta de todos eles antes de excluir:</p>
+              <ul className="mt-2 space-y-1">
+                {detalhes.isPending && <li className="h-4 w-2/3 animate-pulse rounded bg-pasta-200" />}
+                {detalhes.data?.formularios.map((f) => (
+                  <li key={f.idFormulario} className="flex items-center gap-2">
+                    <span aria-hidden="true">•</span>
+                    <span className="font-medium">{f.titulo}</span>
+                    {f.disparado && <span className="text-xs">(já disparado)</span>}
+                  </li>
+                ))}
+              </ul>
+              <Link to="/formularios/lista" className="mt-3 inline-block font-semibold underline underline-offset-2">
+                Ir para a lista de formulários
+              </Link>
+            </>
+          ) : undefined
+        }
+        consequencia={<p>Ela sai do banco de perguntas e das etiquetas em que estiver.</p>}
+        onConfirmar={confirmarExclusao}
+        onFechar={() => setParaExcluir(null)}
+      />
     </section>
   )
 }

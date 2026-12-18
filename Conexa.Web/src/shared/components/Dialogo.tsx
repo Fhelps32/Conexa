@@ -6,10 +6,11 @@ interface DialogoProps {
   titulo: string
   descricao?: string
   onFechar: () => void
+  estreito?: boolean
   children: ReactNode
 }
 
-export function Dialogo({ aberto, titulo, descricao, onFechar, children }: DialogoProps) {
+export function Dialogo({ aberto, titulo, descricao, onFechar, estreito, children }: DialogoProps) {
   const ref = useRef<HTMLDialogElement>(null)
 
   useEffect(() => {
@@ -24,7 +25,7 @@ export function Dialogo({ aberto, titulo, descricao, onFechar, children }: Dialo
       ref={ref}
       onClose={onFechar}
       aria-labelledby="dialogo-titulo"
-      className="m-auto max-h-[92vh] w-[min(76rem,95vw)] overflow-hidden rounded-xl border border-borda bg-papel p-0 text-texto shadow-papel backdrop:bg-estojo-escuro/60 backdrop:backdrop-blur-[2px]"
+      className={`m-auto max-h-[92vh] ${estreito ? 'w-[min(28rem,92vw)]' : 'w-[min(76rem,95vw)]'} overflow-hidden rounded-xl border border-borda bg-papel p-0 text-texto shadow-papel backdrop:bg-estojo-escuro/60 backdrop:backdrop-blur-[2px]`}
     >
       {aberto && (
         <div className="flex max-h-[92vh] flex-col">
