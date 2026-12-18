@@ -1,6 +1,6 @@
 import { useState, type CSSProperties } from 'react'
-import { NavLink } from 'react-router'
-import { Archive, ArchiveRestore, Clock, ListChecks, Plus, Search, X } from 'lucide-react'
+import { Link, NavLink } from 'react-router'
+import { Archive, ArchiveRestore, ChartColumn, Clock, ListChecks, Plus, Search, X } from 'lucide-react'
 import { rotuloStatusFormulario, StatusFormulario } from '@/domain'
 import { EtiquetaVisual } from '@/features/etiquetas/components/EtiquetaVisual'
 import { AcoesDaLinha, classeBotaoDaLinha } from '@/shared/components/AcoesDaLinha'
@@ -316,6 +316,16 @@ export function ListaFormulariosPage() {
                         editarEm={`/formularios/${formulario.idFormulario}/editar`}
                         onExcluir={() => abrirExclusao(formulario)}
                       >
+                        {formulario.quantidadeDisparos > 0 && (
+                          <Link
+                            to={`/resultados/${formulario.idFormulario}`}
+                            aria-label={`Ver resultados de ${formulario.titulo}`}
+                            title="Ver resultados"
+                            className={classeBotaoDaLinha}
+                          >
+                            <ChartColumn size={15} aria-hidden="true" />
+                          </Link>
+                        )}
                         {formulario.status !== StatusFormulario.Rascunho && (
                           <button
                             type="button"

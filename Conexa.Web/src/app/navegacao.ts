@@ -1,4 +1,4 @@
-import { ClipboardList, GraduationCap, MessageCircleQuestionMark, Send, Tags, type LucideIcon } from 'lucide-react'
+import { ChartColumn, ClipboardList, GraduationCap, MessageCircleQuestionMark, Send, Tags, type LucideIcon } from 'lucide-react'
 
 export interface Aba {
   caminho: string
@@ -54,6 +54,12 @@ export const secoes: Secao[] = [
       { caminho: '/etiquetas/lista', titulo: 'Lista' },
       { caminho: '/etiquetas/criar', titulo: 'Criar' },
     ],
+  },
+  {
+    caminho: '/resultados',
+    titulo: 'Resultados',
+    icone: ChartColumn,
+    abas: [{ caminho: '/resultados', titulo: 'Formulários' }],
   },
 ]
 

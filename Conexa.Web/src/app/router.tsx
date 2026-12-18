@@ -11,6 +11,8 @@ import { EditarFormularioPage } from '@/features/formularios/pages/EditarFormula
 import { ListaFormulariosPage } from '@/features/formularios/pages/ListaFormulariosPage'
 import { ListaPerguntasPage } from '@/features/perguntas/pages/ListaPerguntasPage'
 import { ResponderPage } from '@/features/responder/pages/ResponderPage'
+import { ListaResultadosPage } from '@/features/resultados/pages/ListaResultadosPage'
+import { ResultadoFormularioPage } from '@/features/resultados/pages/ResultadoFormularioPage'
 import { EmConstrucao } from '@/shared/components/EmConstrucao'
 
 export const router = createBrowserRouter([
@@ -60,6 +62,14 @@ export const router = createBrowserRouter([
           { path: 'lista', element: <ListaEtiquetasPage /> },
           { path: 'criar', element: <CriarEtiquetaPage /> },
           { path: ':id/editar', element: <EditarEtiquetaPage /> },
+        ],
+      },
+      {
+        path: 'resultados',
+        children: [
+          { index: true, element: <Navigate to="lista" replace /> },
+          { path: 'lista', element: <ListaResultadosPage /> },
+          { path: ':id', element: <ResultadoFormularioPage /> },
         ],
       },
     ],
