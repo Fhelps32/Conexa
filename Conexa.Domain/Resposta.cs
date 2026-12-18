@@ -14,5 +14,8 @@ namespace Conexa.Domain
         public int ValorNumero { get; set; }
         public bool ValorBooleano { get; set; }
         public string ValorTexto { get; set; } = string.Empty;
+
+        public Pergunta Pergunta { get; set; } = null!; 
+
     }
 }

@@ -10,6 +10,6 @@ namespace Conexa.Domain
     {
         public int IdPergunta { get; set; }
         public int  IdFormulario { get; set; }
-        public ICollection<Resposta> Resposta { get; set; } = new List<Resposta>();
+        public ICollection<Resposta> Respostas { get; set; } = new List<Resposta>();
     }
 }
