@@ -12,11 +12,14 @@ namespace Conexa.Application.interfaces
         DbSet<Curso> Cursos { get; }
         DbSet<Turma> Turmas { get; }
         DbSet<Pessoa> Pessoas { get; }
-        DbSet<Forms> Forms { get; }
-        DbSet<RespostaForms> Respostas { get; }
+        DbSet<Formulario> Formularios { get; }
+        DbSet<Pergunta> Perguntas { get; }
+        DbSet<Disparo> Disparos { get; }
+        DbSet<EnvioFormulario> Envios { get; }
+        DbSet<Resposta> Respostas { get; }
 
-        // RespostaMotivoSecundario não tem DbSet: é parte da RespostaForms e é
-        // gravada/lida pela navegação RespostaForms.MotivosSecundarios.
+        // OpcaoPergunta e FormularioPergunta não têm DbSet: são gravadas e lidas
+        // pelas navegações de Pergunta e Formulario.
 
         Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
     }

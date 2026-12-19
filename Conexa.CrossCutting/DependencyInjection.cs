@@ -21,9 +21,6 @@ namespace Conexa.CrossCutting
             services.AddScoped<IConexaDbContext>(sp => sp.GetRequiredService<ConexaDbContext>());
 
             services.AddScoped<CadastroService>();
-            services.AddScoped<FormsService>();
-            services.AddScoped<IndicadoresService>();
-
             return services;
         }
     }

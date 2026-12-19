@@ -26,6 +26,6 @@ namespace Conexa.Domain
         public DateTime? DataContatado { get; set; }
         public DateTime? DataRespondido { get; set; }
 
-        public ICollection<Resposta> Resposta { get; set; } = new List<Resposta>();
+        public ICollection<EnvioFormulario> Envios { get; set; } = new List<EnvioFormulario>();
     }
 }

@@ -11,8 +11,11 @@ namespace Conexa.Infra
         public DbSet<Curso> Cursos => Set<Curso>();
         public DbSet<Turma> Turmas => Set<Turma>();
         public DbSet<Pessoa> Pessoas => Set<Pessoa>();
-        public DbSet<Forms> Forms => Set<Forms>();
-        public DbSet<RespostaForms> Respostas => Set<RespostaForms>();
+        public DbSet<Formulario> Formularios => Set<Formulario>();
+        public DbSet<Pergunta> Perguntas => Set<Pergunta>();
+        public DbSet<Disparo> Disparos => Set<Disparo>();
+        public DbSet<EnvioFormulario> Envios => Set<EnvioFormulario>();
+        public DbSet<Resposta> Respostas => Set<Resposta>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

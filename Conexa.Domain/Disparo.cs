@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace Conexa.Domain
+﻿namespace Conexa.Domain
 {
     public class Disparo
     {
@@ -13,9 +7,8 @@ namespace Conexa.Domain
         public string Nome { get; set; } = string.Empty;
         public DateTime DataDisparo { get; set; }
         public DateTime DataLimite { get; set; }
-        public ICollection <EnvioFormulario> EnvioFormulario { get; set; }
 
-
-
+        public Formulario Formulario { get; set; } = null!;
+        public ICollection<EnvioFormulario> Envios { get; set; } = new List<EnvioFormulario>();
     }
 }
